@@ -1,0 +1,2451 @@
+{
+ "protocols": [
+  {
+   "code": "typhoid",
+   "name": "Typhoid",
+   "package": "typhoid",
+   "summary": "Low in fibre, high in fluid and easy to digest. The food changes as the gut heals.",
+   "from_playbook": true,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Semi-liquid. Zero chewing strain; hydrates and calms intestinal swelling.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Watery curd rice"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft and bland. Adds gentle calories and plant protein to fight weakness.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Soft mashed boiled potato"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Soft mashed boiled potato"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Strength building. Moves the gut safely back towards normal food.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed pumpkin and carrot mash",
+        "Warm low-fat turmeric milk"
+       ]
+      },
+      {
+       "morning": [
+        "Soft moong dal khichdi",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed pumpkin and carrot mash",
+        "Warm low-fat turmeric milk"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "High-fibre millets and rotis",
+     "why": "Jowar, bajra, brown rice and raw oats scrape an intestinal lining that is already inflamed."
+    },
+    {
+     "title": "Raw salads and unpeeled fruit",
+     "why": "Raw cucumber, onion and tomato are rough to digest and can carry germs when immunity is low."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Toor dal and gas-forming foods",
+     "why": "Toor dal, rajma, chana, cabbage and cauliflower cause gas and stretch a swollen bowel. We use yellow moong dal only."
+    }
+   ],
+   "danger": [
+    "Severe or worsening belly pain",
+    "Blood in stool or black stool",
+    "Fever above 103°F, or fever that comes back",
+    "Confusion, unusual sleepiness or fits",
+    "Cannot keep fluids down, or very little urine"
+   ]
+  },
+  {
+   "code": "dengue",
+   "name": "Dengue",
+   "package": "typhoid",
+   "summary": "Fluids first, in every box. Dengue can turn serious just as the fever drops, so everyone starts at stage 1.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Semi-liquid with fluid in every box, to protect against dehydration.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Fresh tender coconut water",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)",
+        "Strained barley water"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Fresh tender coconut water",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth bottle gourd (sorekayi) soup",
+        "Thin ganji (rice water)",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft meals, still with extra fluid.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe papaya",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft boiled rice",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya",
+        "Strained barley water"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Protein and calories for the weakness after dengue.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "Stewed peeled pear puree",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Beetroot and dark red foods",
+     "why": "They can colour vomit or stool and hide, or look like, bleeding."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "Fat is slow to digest and heavy on a weak stomach or liver."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    }
+   ],
+   "danger": [
+    "Severe belly pain or repeated vomiting",
+    "Bleeding from gums or nose, or black stool",
+    "Cold hands, restlessness or drowsiness",
+    "Very little urine"
+   ]
+  },
+  {
+   "code": "viral_fever",
+   "name": "Viral fever",
+   "package": "typhoid",
+   "summary": "Warm fluids and light meals until appetite comes back.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Warm fluids and energy while there is no appetite.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth pumpkin soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft and bland. Adds gentle calories and plant protein to fight weakness.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Back to normal food, with protein.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    }
+   ],
+   "danger": [
+    "Fever above 103°F, or fever that comes back",
+    "Confusion, unusual sleepiness or fits",
+    "Cannot keep fluids down, or very little urine",
+    "Breathlessness or a rash that bleeds"
+   ]
+  },
+  {
+   "code": "malaria",
+   "name": "Malaria",
+   "package": "typhoid",
+   "summary": "Fluids between fever spikes, then iron and protein to rebuild the blood.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Fluids and easy energy between fever spikes.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft and bland. Adds gentle calories and plant protein to fight weakness.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Steamed pumpkin and carrot mash"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Iron-rich food to rebuild blood after malaria.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "2 soft steamed idlis with thin mild moong dal"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    }
+   ],
+   "danger": [
+    "Fever above 103°F, or fever that comes back",
+    "Confusion, unusual sleepiness or fits",
+    "Cannot keep fluids down, or very little urine",
+    "Yellow eyes, dark urine or severe paleness"
+   ]
+  },
+  {
+   "code": "chikungunya",
+   "name": "Chikungunya",
+   "package": "typhoid",
+   "summary": "Light meals for the fever, then protein and calcium for weeks of joint pain.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Fluids and easy energy.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Smooth pumpkin soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft and bland. Adds gentle calories and plant protein to fight weakness.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Protein and calcium for sore joints.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Ragi malt with low-fat milk, unsweetened",
+        "2 soft steamed idlis with thin mild moong dal"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "5 soaked peeled almonds"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    }
+   ],
+   "danger": [
+    "Fever above 103°F, or fever that comes back",
+    "Confusion, unusual sleepiness or fits",
+    "Cannot keep fluids down, or very little urine",
+    "Joint that is hot and cannot be moved"
+   ]
+  },
+  {
+   "code": "respiratory_infection",
+   "name": "Pneumonia and chest infection",
+   "package": "typhoid",
+   "summary": "Warm, easy to swallow and rich in protein, in small portions that do not tire the patient.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Warm fluids that loosen the chest.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth pumpkin soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft and bland. Adds gentle calories and plant protein to fight weakness.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Strained drumstick (nuggekai) soup",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Protein to rebuild muscle lost to infection.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    },
+    {
+     "title": "Cold and refrigerated food",
+     "why": "It can set off coughing."
+    }
+   ],
+   "danger": [
+    "Breathlessness at rest or blue lips",
+    "Coughing blood",
+    "Confusion or drowsiness"
+   ]
+  },
+  {
+   "code": "urinary_infection",
+   "name": "Urine infection (UTI)",
+   "package": "typhoid",
+   "summary": "Plenty of fluid in every box, with light home food.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Fluids to flush the infection.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Smooth bottle gourd (sorekayi) soup",
+        "Thin ganji (rice water)",
+        "Strained barley water"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Strained barley water"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft meals, still high in fluid.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft boiled rice",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Strained barley water"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft moong dal khichdi",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Normal food with good fluid.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Pickle, papad, packaged and salty food",
+     "why": "Salt holds water in the body and raises blood pressure."
+    },
+    {
+     "title": "Coffee, tea and cola",
+     "why": "They irritate the bladder."
+    }
+   ],
+   "danger": [
+    "High fever with shivering or back pain",
+    "Blood in urine",
+    "Very little urine, or vomiting"
+   ]
+  },
+  {
+   "code": "gastroenteritis",
+   "name": "Loose motions and vomiting",
+   "package": "digestive",
+   "summary": "Gentle, binding food with no milk. ORS stays as your doctor advised.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Replaces fluid and rests the gut.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ganji (rice water)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Warm moong broth",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Smooth bottle gourd (sorekayi) soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Binding food that is easy to absorb.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft mashed boiled potato"
+       ]
+      },
+      {
+       "morning": [
+        "Soft boiled rice",
+        "Fresh plain curd",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Strength building. Moves the gut safely back towards normal food.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Plain milk and paneer",
+     "why": "The gut often cannot digest milk sugar for some days after an infection. Small amounts of fresh curd are easier."
+    },
+    {
+     "title": "High-fibre millets and rotis",
+     "why": "Jowar, bajra, brown rice and raw oats scrape an intestinal lining that is already inflamed."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Raw salads and unpeeled fruit",
+     "why": "Raw cucumber, onion and tomato are rough to digest and can carry germs when immunity is low."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "Fat is slow to digest and heavy on a weak stomach or liver."
+    },
+    {
+     "title": "Toor dal and gas-forming foods",
+     "why": "Toor dal, rajma, chana, cabbage and cauliflower cause gas and stretch a swollen bowel. We use yellow moong dal only."
+    }
+   ],
+   "danger": [
+    "Sunken eyes, very little urine or fainting",
+    "Blood in stool",
+    "Vomiting everything for 6 hours"
+   ]
+  },
+  {
+   "code": "gastritis",
+   "name": "Acidity, gastritis and ulcer",
+   "package": "digestive",
+   "summary": "Bland and low in acid, in modest portions.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Rests an irritated stomach.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Smooth bottle gourd (sorekayi) soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth pumpkin soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft food that does not set off acid.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft boiled rice",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Regular mild meals to prevent a return.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Citrus, tomato, coffee, tea and vinegar",
+     "why": "They add to stomach acid."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "Fat is slow to digest and heavy on a weak stomach or liver."
+    },
+    {
+     "title": "Toor dal and gas-forming foods",
+     "why": "Toor dal, rajma, chana, cabbage and cauliflower cause gas and stretch a swollen bowel. We use yellow moong dal only."
+    }
+   ],
+   "danger": [
+    "Vomiting blood or black stool",
+    "Sudden severe stomach pain",
+    "Weight loss or trouble swallowing"
+   ]
+  },
+  {
+   "code": "jaundice",
+   "name": "Jaundice and hepatitis",
+   "package": "digestive",
+   "summary": "Very low in fat, with clean carbohydrate and modest protein, while the liver recovers.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Fluids and energy without any fat.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ganji (rice water)",
+        "Stewed peeled apple puree",
+        "Fresh tender coconut water"
+       ],
+       "evening": [
+        "Warm moong broth",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft food, no ghee.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Normal food, still with no ghee or oil.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "Fat is slow to digest and heavy on a weak stomach or liver."
+    },
+    {
+     "title": "Alcohol",
+     "why": "It damages a healing liver and reacts with many medicines."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    },
+    {
+     "title": "Roadside sugarcane juice",
+     "why": "It is a common source of the same virus."
+    }
+   ],
+   "danger": [
+    "Confusion, drowsiness or changed sleep",
+    "Bleeding, or swelling of the belly",
+    "Cannot keep food down"
+   ]
+  },
+  {
+   "code": "piles_fissure",
+   "name": "Constipation, piles and fissure",
+   "package": "digestive",
+   "summary": "Soft fibre and plenty of fluid, so stool passes without strain.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Soft, moist food with fluid.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin, watery moong dal khichdi (jeera, rock salt)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth bottle gourd (sorekayi) soup",
+        "Thin, watery moong dal khichdi (jeera, rock salt)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soluble fibre to soften stool.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Soft bottle gourd (sorekayi) with jeera",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Soft ridge gourd (heerekai) with jeera",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Regular fibre to prevent a return.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "1 soft jowar roti",
+        "Thick moong dal",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Maida, bakery food and chillies",
+     "why": "They harden the stool or burn while passing."
+    },
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    }
+   ],
+   "danger": [
+    "Heavy or continuing bleeding",
+    "Severe pain with fever",
+    "No stool or gas with a swollen belly"
+   ]
+  },
+  {
+   "code": "post_surgery",
+   "name": "After surgery",
+   "package": "post_surgery",
+   "summary": "Moves from liquids to soft food to protein, only as your surgeon's discharge note allows.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Rests the gut after anaesthesia.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Thin ganji (rice water)"
+       ]
+      },
+      {
+       "morning": [
+        "Thin rice and moong kanji",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Smooth pumpkin soup",
+        "Warm moong broth",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft protein so the wound starts to heal.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft paneer mash",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Protein for healing, fibre to avoid straining.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya",
+        "Warm low-fat turmeric milk"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "Stewed peeled pear puree",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, garam masala, heavy tadka",
+     "why": "Chillies, refined oils and strong spices irritate the gut wall and slow healing."
+    },
+    {
+     "title": "Toor dal and gas-forming foods",
+     "why": "Toor dal, rajma, chana, cabbage and cauliflower cause gas and stretch a swollen bowel. We use yellow moong dal only."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    }
+   ],
+   "danger": [
+    "Fever, pus or redness at the wound",
+    "Vomiting, or a swollen belly with no gas passed",
+    "Leg swelling or sudden breathlessness"
+   ]
+  },
+  {
+   "code": "fracture",
+   "name": "Fracture and bone surgery",
+   "package": "post_surgery",
+   "summary": "Calcium and protein for bone, with fibre because the patient is not moving much.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Light food after the injury or surgery.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "Stewed peeled apple puree"
+       ],
+       "evening": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Strained drumstick (nuggekai) soup"
+       ]
+      },
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Thin ganji (rice water)"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Soft protein and calcium.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Ragi malt with low-fat milk, unsweetened",
+        "2 soft steamed idlis with thin mild moong dal"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft paneer mash",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya",
+        "Warm low-fat turmeric milk"
+       ],
+       "evening": [
+        "Warm moong dal soup (jeera, coriander)",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Calcium, protein and fibre every day.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Ragi malt with low-fat milk, unsweetened",
+        "5 soaked peeled almonds",
+        "2 soft steamed idlis with thin mild moong dal"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe guava, seeds removed",
+        "Fresh plain curd"
+       ],
+       "evening": [
+        "1 small soft ragi mudde",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Pickle, papad, packaged and salty food",
+     "why": "Salt holds water in the body and raises blood pressure."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    }
+   ],
+   "danger": [
+    "Numb, cold or blue fingers or toes",
+    "Severe pain under the plaster",
+    "Leg swelling or sudden breathlessness"
+   ]
+  },
+  {
+   "code": "maternity",
+   "name": "After delivery",
+   "package": "maternity",
+   "summary": "Warm traditional food for healing and breastfeeding, gentle on mother and baby.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "stage_1",
+     "label": "Semi-Liquid",
+     "purpose": "Warm, light food for the first days.",
+     "days": [
+      1,
+      2
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin, watery moong dal khichdi (jeera, rock salt)",
+        "Warm ajwain-jeera water"
+       ],
+       "evening": [
+        "Strained clear carrot and bottle gourd soup",
+        "Soft rice with dry ginger (shunti) and 1/2 tsp ghee",
+        "Warm moong dal soup (jeera, coriander)"
+       ]
+      },
+      {
+       "morning": [
+        "Soft moong khichdi with soaked methi seeds",
+        "Warm ajwain-jeera water"
+       ],
+       "evening": [
+        "Strained drumstick (nuggekai) soup",
+        "Soft mashed rice with 1/2 tsp ghee"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_2",
+     "label": "Soft & Bland",
+     "purpose": "Protein, calcium and fluid for milk supply.",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft moong khichdi with soaked methi seeds",
+        "Warm low-fat badam milk, unsweetened"
+       ],
+       "evening": [
+        "Soft rice with dry ginger (shunti) and 1/2 tsp ghee",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe papaya",
+        "Warm low-fat turmeric milk"
+       ],
+       "evening": [
+        "Strained drumstick (nuggekai) soup",
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Steamed pumpkin and carrot mash"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "stage_3",
+     "label": "Strength Building",
+     "purpose": "Full meals with iron and calcium.",
+     "days": [
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Ragi malt with low-fat milk, unsweetened",
+        "5 soaked peeled almonds"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft moong khichdi with soaked methi seeds",
+        "1 small til and jaggery laddu"
+       ],
+       "evening": [
+        "Soft rice with dry ginger (shunti) and 1/2 tsp ghee",
+        "Thick moong dal",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Toor dal and gas-forming foods",
+     "why": "Toor dal, rajma, chana, cabbage and cauliflower cause gas and stretch a swollen bowel. We use yellow moong dal only."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    },
+    {
+     "title": "Strong coffee and tea",
+     "why": "Caffeine passes into breast milk."
+    }
+   ],
+   "danger": [
+    "Heavy bleeding",
+    "Fever or foul discharge",
+    "Severe headache, blurred vision or fits",
+    "Painful red breast or calf"
+   ]
+  },
+  {
+   "code": "diabetes",
+   "name": "Diabetes",
+   "package": "long_term",
+   "summary": "Low-GI millets, pulses and vegetables at the same time every day.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "Slow carbohydrate and protein at fixed times to keep sugar even.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ],
+       "evening": [
+        "1 soft jowar roti",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Well-steamed moong sprouts"
+       ],
+       "evening": [
+        "1 small soft ragi mudde",
+        "Moong dal with spinach (palak)",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "5 soaked peeled almonds"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Soft tofu with jeera and coriander",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Sugar, jaggery, sweets and juice",
+     "why": "They raise blood sugar quickly."
+    },
+    {
+     "title": "White rice, potato, ripe banana",
+     "why": "They turn into sugar quickly. We use broken wheat, millets and pulses."
+    },
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "They raise cholesterol and weight."
+    }
+   ],
+   "danger": [
+    "Sweating, shaking or confusion: sugar may be low",
+    "Sugar above 300, or vomiting",
+    "A wound on the foot"
+   ]
+  },
+  {
+   "code": "hypertension",
+   "name": "High blood pressure and heart care",
+   "package": "long_term",
+   "summary": "Half the salt and almost no fat, with vegetables, pulses and whole grain.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "Low salt and low fat to ease the load on the heart.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "1 soft jowar roti",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Soft ridge gourd (heerekai) with jeera",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "5 soaked peeled almonds"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Soft tofu with jeera and coriander",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Pickle, papad, packaged and salty food",
+     "why": "Salt holds water in the body and raises blood pressure."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "They raise cholesterol and weight."
+    },
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    }
+   ],
+   "danger": [
+    "Chest pain or breathlessness",
+    "Face, arm or speech weakness",
+    "Severe headache with very high BP"
+   ]
+  },
+  {
+   "code": "anaemia",
+   "name": "Anaemia (low iron)",
+   "package": "long_term",
+   "summary": "Iron from greens, ragi and dates, with vitamin C fruit to absorb it.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "Iron with vitamin C in the same box, and no milk beside it.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beetroot"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Peeled orange segments",
+        "2 soft dates with ground til (sesame)"
+       ],
+       "evening": [
+        "1 soft jowar roti",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "1 small soft ragi mudde",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beetroot"
+       ]
+      },
+      {
+       "morning": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Peeled orange segments"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Steamed carrot and beetroot"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Tea, coffee and milk with iron-rich meals",
+     "why": "They block iron from being absorbed."
+    },
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    }
+   ],
+   "danger": [
+    "Breathless at rest or fainting",
+    "Chest pain or a racing heart",
+    "Black stool or heavy bleeding"
+   ]
+  },
+  {
+   "code": "tuberculosis",
+   "name": "Tuberculosis",
+   "package": "long_term",
+   "summary": "High protein and extra calories through months of treatment.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "More protein and energy to regain lost weight.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Ragi malt with low-fat milk, unsweetened",
+        "1 ripe banana",
+        "5 soaked peeled almonds"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Warm low-fat badam milk, unsweetened"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Moong dal with spinach (palak)",
+        "Soft bottle gourd (sorekayi) with jeera",
+        "Fresh plain curd"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "1 ripe banana",
+        "Warm low-fat turmeric milk"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Moong dal with spinach (palak)",
+        "Soft paneer with jeera and coriander"
+       ]
+      },
+      {
+       "morning": [
+        "Soft vegetable moong khichdi",
+        "2 soft dates with ground til (sesame)"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed carrot and beans palya, no coconut",
+        "Fresh plain curd"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Alcohol",
+     "why": "It damages a healing liver and reacts with many medicines."
+    },
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Raw salads and cut fruit from outside",
+     "why": "Raw food can carry germs while the body is weak."
+    }
+   ],
+   "danger": [
+    "Yellow eyes or dark urine",
+    "Coughing blood",
+    "Blurred or changed colour vision"
+   ]
+  },
+  {
+   "code": "thyroid",
+   "name": "Thyroid (underactive)",
+   "package": "long_term",
+   "summary": "Balanced, fibre-rich meals timed around the thyroid tablet, with no soy.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "Balanced meals that leave the tablet time to work.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "1 soft jowar roti",
+        "Moong dal with spinach (palak)",
+        "Steamed carrot and beans palya, no coconut"
+       ]
+      },
+      {
+       "morning": [
+        "Soft oats porridge in water, unsweetened",
+        "Stewed peeled pear puree"
+       ],
+       "evening": [
+        "Soft foxtail millet (navane) moong khichdi",
+        "Soft ridge gourd (heerekai) with jeera",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe guava, seeds removed"
+       ],
+       "evening": [
+        "2 soft phulkas, no oil",
+        "Soft paneer with jeera and coriander",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Soy and tofu",
+     "why": "They reduce how much of the tablet is absorbed."
+    },
+    {
+     "title": "Raw cabbage and cauliflower",
+     "why": "Large raw amounts can slow the thyroid."
+    },
+    {
+     "title": "Sugar, jaggery, sweets and juice",
+     "why": "They raise blood sugar quickly."
+    },
+    {
+     "title": "Ghee, butter, cream and fried food",
+     "why": "They raise cholesterol and weight."
+    }
+   ],
+   "danger": [
+    "Severe drowsiness or feeling very cold",
+    "Chest pain or a racing heart",
+    "Swelling of face or breathlessness"
+   ]
+  },
+  {
+   "code": "senior_care",
+   "name": "Senior citizen care",
+   "package": "long_term",
+   "summary": "Soft, easy to chew and rich in protein, with enough fibre and fluid.",
+   "from_playbook": false,
+   "stages": [
+    {
+     "code": "steady",
+     "label": "Steady week",
+     "purpose": "Soft protein and calcium to keep strength and balance.",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "menus": [
+      {
+       "morning": [
+        "Thin ragi malt, unsweetened",
+        "1 ripe banana"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft bottle gourd (sorekayi) with jeera",
+        "Fresh thin buttermilk (majjige) with roasted jeera"
+       ]
+      },
+      {
+       "morning": [
+        "2 soft steamed idlis with thin mild moong dal",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft boiled rice",
+        "Thick moong dal",
+        "Steamed pumpkin and carrot mash",
+        "Fresh plain curd"
+       ]
+      },
+      {
+       "morning": [
+        "Soft daliya (broken wheat)",
+        "Stewed peeled pear puree",
+        "Warm low-fat turmeric milk"
+       ],
+       "evening": [
+        "Soft moong dal khichdi",
+        "Soft paneer mash",
+        "Soft ridge gourd (heerekai) with jeera"
+       ]
+      },
+      {
+       "morning": [
+        "Soft suji upma (mild ginger)",
+        "Soft ripe papaya"
+       ],
+       "evening": [
+        "Soft mashed rice with 1/2 tsp ghee",
+        "Thick moong dal",
+        "Soft bottle gourd (sorekayi) with jeera"
+       ]
+      }
+     ]
+    }
+   ],
+   "avoid": [
+    {
+     "title": "Pickle, papad, packaged and salty food",
+     "why": "Salt holds water in the body and raises blood pressure."
+    },
+    {
+     "title": "Chillies, masala and oily tadka",
+     "why": "They bring oil and salt the body does not need now."
+    },
+    {
+     "title": "Fried and oily food",
+     "why": "It is heavy on a weak stomach."
+    }
+   ],
+   "danger": [
+    "Sudden confusion or a fall",
+    "Coughing or choking while eating",
+    "Not eating or drinking for a day"
+   ]
+  }
+ ],
+ "personal": [
+  {
+   "code": "kidney_disease",
+   "name": "Kidney disease and dialysis",
+   "why": "Protein, potassium and fluid limits differ for every patient."
+  },
+  {
+   "code": "liver_cirrhosis",
+   "name": "Liver cirrhosis",
+   "why": "Protein and salt must be set with blood reports."
+  },
+  {
+   "code": "pancreatitis",
+   "name": "Pancreatitis",
+   "why": "Food can only restart on the doctor's word."
+  },
+  {
+   "code": "cancer",
+   "name": "Cancer and chemotherapy",
+   "why": "Low immunity and taste changes need a plan that changes each cycle."
+  },
+  {
+   "code": "heart_failure",
+   "name": "Heart failure and recent heart attack",
+   "why": "Fluid and salt are limited to exact amounts."
+  },
+  {
+   "code": "pregnancy",
+   "name": "Pregnancy and gestational diabetes",
+   "why": "Two people are being fed, so sugar targets are strict."
+  },
+  {
+   "code": "stroke",
+   "name": "Stroke and difficulty swallowing",
+   "why": "The wrong thickness can enter the lungs."
+  },
+  {
+   "code": "child",
+   "name": "Children under 12",
+   "why": "Portions and nutrients depend on age and weight."
+  },
+  {
+   "code": "kidney_stone",
+   "name": "Kidney stones and gout",
+   "why": "It depends on the type of stone and uric acid."
+  },
+  {
+   "code": "ibd",
+   "name": "Crohn's, colitis and coeliac disease",
+   "why": "Triggers differ for each person."
+  }
+ ],
+ "packages": [
+  {
+   "code": "typhoid",
+   "name": "Fever & Typhoid Care",
+   "price": 1500
+  },
+  {
+   "code": "post_surgery",
+   "name": "Post-Surgery Soft Diet",
+   "price": 1800
+  },
+  {
+   "code": "maternity",
+   "name": "Maternity & Post-Partum",
+   "price": 2200
+  },
+  {
+   "code": "digestive",
+   "name": "Stomach & Liver Care",
+   "price": null
+  },
+  {
+   "code": "long_term",
+   "name": "Long-Term Care",
+   "price": null
+  },
+  {
+   "code": "personal",
+   "name": "Personal Plan",
+   "price": null
+  }
+ ]
+}

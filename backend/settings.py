@@ -1,0 +1,40 @@
+"""Environment settings, read once at start-up."""
+from __future__ import annotations
+
+import os
+import re
+import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.getenv(name, default).strip()
+
+
+OPENAI_API_KEY = _env("OPENAI_API_KEY")
+OPENAI_MODEL = _env("OPENAI_MODEL") or "gpt-6.2-sol"
+# Used only when the main model is withdrawn, busy or failing. Empty means none.
+OPENAI_FALLBACK_MODEL = _env("OPENAI_FALLBACK_MODEL", "gpt-6.1-terra")
+OPENAI_REASONING_EFFORT = _env("OPENAI_REASONING_EFFORT", "low") or "low"
+OPENAI_IMAGE_DETAIL = _env("OPENAI_IMAGE_DETAIL", "high") or "high"
+ADMIN_PIN = _env("ADMIN_PIN")
+ADMIN_SESSION_SECRET = _env("ADMIN_SESSION_SECRET") or secrets.token_hex(32)
+WHATSAPP_NUMBER = re.sub(r"\D", "", _env("WHATSAPP_NUMBER"))
+CORS_ORIGINS = [o.strip() for o in _env("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+
+DATABASE_URL = _env("DATABASE_URL") or "sqlite:///./docdabba.db"
+if DATABASE_URL.startswith("sqlite:///./"):
+    # Resolve against this folder, so the same file is used wherever the server is started from.
+    DATABASE_URL = f"sqlite:///{(BASE_DIR / DATABASE_URL[len('sqlite:///./'):]).as_posix()}"
+
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_BODY_BYTES = 30 * 1024 * 1024 + 256 * 1024  # several pages in one scan
+MIN_PIN_LENGTH = 6
+ADMIN_SESSION_SECONDS = 8 * 60 * 60
+# A scan nobody confirms is deleted after this long.
+DRAFT_RETENTION_HOURS = 24
