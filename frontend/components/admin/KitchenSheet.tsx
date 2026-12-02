@@ -45,8 +45,10 @@ export function KitchenSheet({ token, onError }: { token: string; onError: (e: u
       </h2>
       <p className="mt-1 text-lg">{sheet.patients === 1 ? "1 patient" : `${sheet.patients} patients`}{sheet.patients > 0 && `, ${sheet.patients * 2} boxes`}</p>
 
+      {sheet.awaiting_payment > 0 && <p className="no-print mt-3 border border-line bg-white p-3.5">{sheet.awaiting_payment === 1 ? "1 approved order is" : `${sheet.awaiting_payment} approved orders are`} waiting for payment and not counted here.</p>}
+
       {sheet.patients === 0 ? (
-        <p className="mt-6 border border-line bg-white p-8 text-center text-mute">Nothing to cook on this date. Approved plans start from the next morning, or the day after if approved past 8 PM.</p>
+        <p className="mt-6 border border-line bg-white p-8 text-center text-mute">Nothing to cook on this date. A plan starts the morning after its payment is confirmed, or the day after that if it is past 8 PM.</p>
       ) : (
         <>
           {sheet.modifier_summary && <p className="mt-5 border-2 border-terra bg-white p-4 text-lg font-bold">{sheet.modifier_summary}</p>}

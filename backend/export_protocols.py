@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 
+from dishes import DISHES, contains
 from main import protocol_out
 from protocols import PACKAGES, PERSONAL, PROTOCOLS
 
@@ -11,6 +12,8 @@ def site_data() -> dict:
     return {
         "protocols": [protocol_out(p) for p in PROTOCOLS.values()],
         "personal": [{"code": c, "name": n, "why": w} for c, (n, w) in PERSONAL.items()],
+        "calendars": {p.code: p.calendar for p in PROTOCOLS.values()},
+        "contains": {d.name: contains(d.name) for d in DISHES.values()},
         "packages": [{"code": c, "name": n, "price": p} for c, (n, p) in PACKAGES.items()],
     }
 

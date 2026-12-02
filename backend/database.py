@@ -5,7 +5,7 @@ import datetime as dt
 import uuid
 from typing import Iterator, Optional
 
-from sqlalchemy import JSON, Date, DateTime, String, Text, create_engine, event
+from sqlalchemy import JSON, Boolean, Date, DateTime, Integer, String, Text, UniqueConstraint, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 import settings
@@ -73,6 +73,120 @@ class Order(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     confirmed_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     approved_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Billing(Base):
+    """One bill per approved order. Staff confirm every payment by hand against the bank."""
+
+    __tablename__ = "billing"
+
+    order_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    amount: Mapped[int] = mapped_column(Integer)  # whole rupees
+    state: Mapped[str] = mapped_column(String(12), default="DUE")  # DUE, CLAIMED, PAID
+    utr: Mapped[str] = mapped_column(String(40), default="")
+    claimed_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    method: Mapped[str] = mapped_column(String(12), default="")
+    confirmed_by: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    confirmed_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    note: Mapped[str] = mapped_column(String(300), default="")
+    refund_amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    refund_ref: Mapped[str] = mapped_column(String(60), default="")
+    refunded_by: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    refunded_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Skip(Base):
+    __tablename__ = "skips"
+    __table_args__ = (UniqueConstraint("order_id", "date"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(36), index=True)
+    date: Mapped[dt.date] = mapped_column(Date)
+    by: Mapped[str] = mapped_column(String(80))
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Cancellation(Base):
+    __tablename__ = "cancellations"
+
+    order_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    from_date: Mapped[dt.date] = mapped_column(Date)  # no food from this date on
+    by: Mapped[str] = mapped_column(String(80))
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Delivery(Base):
+    __tablename__ = "deliveries"
+    __table_args__ = (UniqueConstraint("order_id", "date", "box"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(36), index=True)
+    date: Mapped[dt.date] = mapped_column(Date, index=True)
+    box: Mapped[str] = mapped_column(String(8))  # morning, evening
+    state: Mapped[str] = mapped_column(String(10))  # DELIVERED, MISSED
+    note: Mapped[str] = mapped_column(String(300), default="")
+    by: Mapped[str] = mapped_column(String(80))
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class OrderOptions(Base):
+    """Set when a dietitian approves: which protocol the plan came from, and whether the family may change dishes."""
+
+    __tablename__ = "order_options"
+
+    order_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    protocol_code: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    swaps_allowed: Mapped[bool] = mapped_column(Boolean, default=False)
+    by: Mapped[str] = mapped_column(String(80))
+
+
+class Choice(Base):
+    """One dish the family chose instead of the approved one. Day is the plan day, so a skipped date keeps it."""
+
+    __tablename__ = "choices"
+    __table_args__ = (UniqueConstraint("order_id", "day", "box", "position"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(36), index=True)
+    day: Mapped[int] = mapped_column(Integer)
+    box: Mapped[str] = mapped_column(String(8))
+    position: Mapped[int] = mapped_column(Integer)
+    chosen: Mapped[str] = mapped_column(String(120))
+    by: Mapped[str] = mapped_column(String(80))
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DataRequest(Base):
+    """A family asking for a copy of their data, or a correction."""
+
+    __tablename__ = "data_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(36), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # copy, correct
+    note: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    done_by: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    done_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Erasure(Base):
+    """What stays after a record is erased: money and dates for the accounts. Nothing about the person."""
+
+    __tablename__ = "erasures"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    reference: Mapped[str] = mapped_column(String(12), index=True)
+    by: Mapped[str] = mapped_column(String(80))
+    reason: Mapped[str] = mapped_column(String(60))
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    method: Mapped[str] = mapped_column(String(12), default="")
+    utr: Mapped[str] = mapped_column(String(40), default="")
+    paid_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    refund_amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    refund_ref: Mapped[str] = mapped_column(String(60), default="")
 
 
 class ProtocolSignOff(Base):

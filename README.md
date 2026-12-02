@@ -50,7 +50,11 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8099/v1"; $env:OPENAI_API_KEY="test"; $en
 2. `interpret.py` turns the two readings into facts, then `rule_engine.py` finds the protocol for the condition and either drafts a 7-day plan or sets `MANUAL_REVIEW_REQUIRED`. The AI schema has no field for food.
 3. `POST /api/v1/orders/{id}/confirm` sends it to the dietitian. Scans nobody confirms are deleted after 24 hours.
 4. `PATCH /api/v1/orders/{id}/approve` needs a signed-in dietitian. Red List foods are refused unless overridden with a note.
-5. `GET /api/v1/kitchen/prep-sheet?date=` totals every dish. Orders approved before 8 PM IST start the next day.
+5. The family opens `/track` with their booking reference and mobile number, pays by UPI and enters the UTR. Staff check the bank and confirm. Nothing is cooked before that, and the app never moves money.
+6. `GET /api/v1/kitchen/prep-sheet?date=` totals every dish for paid orders. Payment confirmed before 8 PM IST starts the next day.
+7. Families can skip days or cancel until 8 PM the evening before. A locked day never changes. Cancelling returns the money for days not locked; staff send it and record the reference.
+8. On the order page a family can change up to two dishes a day. `choices.py` offers only dishes of the same kind, from the same stage or the dish's listed replacements, that pass the protocol, comorbidity, medicine, allergy, texture and Red List rules, and keep the day's protein. Manual-review orders start fixed; the dietitian can open or fix any menu. The approved plan itself is never edited.
+9. The Deliveries tab shows names, phones and addresses only, and marks each 8 AM and 7 PM box.
 
 ## How a page is read
 
@@ -59,6 +63,10 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8099/v1"; $env:OPENAI_API_KEY="test"; $en
 - The AI copies words. `conditions.py` (English, Hindi, Kannada and shorthand) and `drugs.py` decide what they mean. A name one or two letters from a risky medicine keeps that medicine's rule until a person checks.
 - Scans and lab reports describe; they do not diagnose. Without a written diagnosis the family can name the illness, and the plan is only ever a suggestion to the dietitian.
 - Models are set in `.env`. `gpt-6.2-sol` was chosen by measurement in November 2026. OpenAI has announced that its dated GPT-4o models stop on 14 January 2027.
+
+## Privacy
+
+`privacy.py` erases an order 90 days after it ends, or at once when a family asks on the order page and no food or money is outstanding. One ledger line stays: reference, money, dates. The write-ahead log is emptied after every erasure. **Database backups are not touched:** delete old `docdabba.backup*.db` files yourself. Have a lawyer check `/privacy` before launch; DPDP Act duties apply from 13 May 2027.
 
 ## Conditions
 

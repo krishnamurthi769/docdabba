@@ -2416,6 +2416,595 @@
    "why": "Triggers differ for each person."
   }
  ],
+ "calendars": {
+  "typhoid": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "dengue": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "viral_fever": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "malaria": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "chikungunya": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "respiratory_infection": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "urinary_infection": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "gastroenteritis": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "gastritis": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "jaundice": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "piles_fissure": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "post_surgery": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "fracture": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "maternity": {
+   "stage_1": [
+    "stage_1",
+    "stage_1",
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_2": [
+    "stage_2",
+    "stage_2",
+    "stage_2",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ],
+   "stage_3": [
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3",
+    "stage_3"
+   ]
+  },
+  "diabetes": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  },
+  "hypertension": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  },
+  "anaemia": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  },
+  "tuberculosis": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  },
+  "thyroid": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  },
+  "senior_care": {
+   "steady": [
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady",
+    "steady"
+   ]
+  }
+ },
+ "contains": {
+  "Warm jeera water": [],
+  "Warm ajwain-jeera water": [],
+  "Warm moong broth": [],
+  "Warm moong dal soup (jeera, coriander)": [],
+  "Strained clear carrot and bottle gourd soup": [],
+  "Smooth bottle gourd (sorekayi) soup": [],
+  "Smooth pumpkin soup": [],
+  "Strained drumstick (nuggekai) soup": [],
+  "Strained barley water": [
+   "wheat or gluten"
+  ],
+  "Fresh tender coconut water": [],
+  "Thin ganji (rice water)": [],
+  "Thin strained daliya (broken wheat)": [
+   "wheat or gluten"
+  ],
+  "Thin, watery moong dal khichdi (jeera, rock salt)": [],
+  "Thin rice and moong kanji": [],
+  "Stewed peeled apple puree": [],
+  "Stewed peeled pear puree": [],
+  "Fresh thin buttermilk (majjige) with roasted jeera": [
+   "milk"
+  ],
+  "Warm low-fat turmeric milk": [
+   "milk"
+  ],
+  "Warm low-fat badam milk, unsweetened": [
+   "milk",
+   "nuts"
+  ],
+  "Thin ragi malt, unsweetened": [],
+  "Ragi malt with low-fat milk, unsweetened": [
+   "milk"
+  ],
+  "Fresh plain curd": [
+   "milk"
+  ],
+  "Watery curd rice": [
+   "milk"
+  ],
+  "Watery curd with soft daliya (broken wheat)": [
+   "milk",
+   "wheat or gluten"
+  ],
+  "Soft suji upma (mild ginger)": [
+   "wheat or gluten"
+  ],
+  "2 soft steamed idlis with thin mild moong dal": [],
+  "2 soft steamed idlis with smooth pumpkin": [],
+  "Soft daliya (broken wheat)": [
+   "wheat or gluten"
+  ],
+  "Soft daliya (broken wheat) with 1/2 tsp ghee": [
+   "milk",
+   "wheat or gluten"
+  ],
+  "Soft moong dal khichdi": [],
+  "Soft moong khichdi with soaked methi seeds": [],
+  "Soft vegetable moong khichdi": [],
+  "Soft foxtail millet (navane) moong khichdi": [],
+  "Soft boiled rice": [],
+  "Soft mashed rice with 1/2 tsp ghee": [
+   "milk"
+  ],
+  "Soft rice with dry ginger (shunti) and 1/2 tsp ghee": [
+   "milk"
+  ],
+  "Thick moong dal": [],
+  "1 ripe banana": [],
+  "Soft ripe papaya": [],
+  "Soft mashed boiled potato": [],
+  "Soft paneer mash": [
+   "milk"
+  ],
+  "Soft tofu mash": [
+   "soy"
+  ],
+  "Steamed pumpkin and carrot mash": [],
+  "Soft bottle gourd (sorekayi) with jeera": [],
+  "Soft ridge gourd (heerekai) with jeera": [],
+  "Soft oats porridge with low-fat milk, unsweetened": [
+   "milk",
+   "wheat or gluten"
+  ],
+  "Soft oats porridge in water, unsweetened": [
+   "wheat or gluten"
+  ],
+  "2 soft phulkas, no oil": [
+   "wheat or gluten"
+  ],
+  "1 soft jowar roti": [],
+  "1 small soft ragi mudde": [],
+  "Steamed carrot and beans palya, no coconut": [],
+  "Moong dal with spinach (palak)": [],
+  "Steamed carrot and beetroot": [],
+  "Well-steamed moong sprouts": [],
+  "Soft paneer with jeera and coriander": [
+   "milk"
+  ],
+  "Soft tofu with jeera and coriander": [
+   "soy"
+  ],
+  "Soft ripe guava, seeds removed": [],
+  "Peeled orange segments": [],
+  "2 soft dates with ground til (sesame)": [
+   "sesame"
+  ],
+  "1 small til and jaggery laddu": [
+   "sesame"
+  ],
+  "5 soaked peeled almonds": [
+   "nuts"
+  ]
+ },
  "packages": [
   {
    "code": "typhoid",

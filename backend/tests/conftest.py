@@ -15,6 +15,9 @@ os.environ.update(
     ADMIN_PIN="482913",
     ADMIN_SESSION_SECRET="test-secret",
     WHATSAPP_NUMBER="919000000000",
+    UPI_ID="docdabba@testbank",
+    UPI_NAME="DocDabba",
+    SITE_URL="http://localhost:3000",
     CORS_ORIGINS="http://localhost:3000",
 )
 

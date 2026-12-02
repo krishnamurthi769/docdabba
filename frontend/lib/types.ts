@@ -84,7 +84,92 @@ export interface Order {
   approved_plan: DayPlan[] | null;
   dietitian_notes: string;
   start_date: string | null;
+  state: OrderState;
+  listed_price: number | null;
+  billing: Billing | null;
+  cancellation: { from_date: string; by: string; reason: string; at: string } | null;
+  days: ServiceDay[];
+  warnings: string[];
+  customer_whatsapp_url: string;
+  swaps_allowed: boolean;
+  choices: { day: number; box: "morning" | "evening"; original: string; chosen: string; by: string }[];
+  erase_blocked: string | null;
 }
+
+export type OrderState = "REVIEW" | "PAY" | "CHECKING" | "SCHEDULED" | "ACTIVE" | "DONE" | "CANCELLED";
+export type BoxState = "DELIVERED" | "MISSED" | null;
+
+export interface ServiceDay {
+  date: string;
+  day: number | null;
+  skipped: boolean;
+  locked: boolean;
+  stage: Stage | null;
+  stage_label: string;
+  morning: string[];
+  evening: string[];
+  morning_state: BoxState;
+  evening_state: BoxState;
+}
+
+export interface Billing {
+  amount: number;
+  state: "DUE" | "CLAIMED" | "PAID";
+  utr: string;
+  utr_used_on: string[];
+  method: string;
+  claimed_at: string | null;
+  confirmed_by: string | null;
+  confirmed_at: string | null;
+  note: string;
+  refund_due: number;
+  refund_amount: number | null;
+  refund_ref: string;
+  refunded_by: string | null;
+}
+
+export interface MenuDish { name: string; contains: string[] | null; original: string | null; options: string[] }
+export interface MenuDay { day: number; date: string | null; locked: boolean; stage: Stage; stage_label: string; morning: MenuDish[]; evening: MenuDish[] }
+
+export interface TrackOrder {
+  reference: string;
+  first_name: string;
+  plan_name: string;
+  state: OrderState;
+  amount: number | null;
+  paid: boolean;
+  upi: { link: string; qr: string; upi_id: string; name: string } | null;
+  payment_note: string;
+  days: ServiceDay[];
+  skips_left: number;
+  can_cancel: boolean;
+  cancelled_from: string | null;
+  refund_if_cancelled: number;
+  refund_due: number;
+  refunded: number | null;
+  stickers: string[];
+  danger_signs: string[];
+  approved_by: string | null;
+  menu: MenuDay[];
+  can_choose: boolean;
+  erase_blocked: string | null;
+  open_requests: string[];
+}
+
+export interface DeliveryStop {
+  order_id: string;
+  reference: string;
+  patient_name: string;
+  phone: string;
+  address: string;
+  day: number;
+  morning_state: BoxState;
+  evening_state: BoxState;
+  morning_note: string;
+  evening_note: string;
+}
+
+export interface DeliverySheet { date: string; stops: DeliveryStop[] }
 
 export interface PrepSheet {
   date: string;
@@ -93,6 +178,7 @@ export interface PrepSheet {
   evening: { dish: string; portions: number }[];
   modifiers: { label: string; count: number }[];
   modifier_summary: string;
+  awaiting_payment: number;
   labels: {
     reference: string;
     patient_name: string;

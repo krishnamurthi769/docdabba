@@ -3,27 +3,16 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import Counter
-from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from database import Order
+import fulfilment
+from database import Billing, Cancellation, Order
+from dates import IST, LOCK_HOUR, PLAN_DAYS, first_delivery_date, today_ist  # noqa: F401 - used through this module
 from schemas import DishCount, ModifierCount, PrepLabel, PrepSheet
 
-IST = ZoneInfo("Asia/Kolkata")
-LOCK_HOUR = 20  # the next day's count is locked at 8:00 PM
-PLAN_DAYS = 7
 MODIFIER_LABELS = {"DIABETIC_SWAP": "Diabetic Swap", "LOW_SODIUM": "Low-Sodium"}
-
-
-def today_ist(now: dt.datetime | None = None) -> dt.date:
-    return (now or dt.datetime.now(IST)).astimezone(IST).date()
-
-
-def first_delivery_date(now: dt.datetime | None = None) -> dt.date:
-    now = (now or dt.datetime.now(IST)).astimezone(IST)
-    return now.date() + dt.timedelta(days=1 if now.hour < LOCK_HOUR else 2)
 
 
 def _counts(dishes: Counter[str], names: dict[str, str]) -> list[DishCount]:
@@ -31,24 +20,16 @@ def _counts(dishes: Counter[str], names: dict[str, str]) -> list[DishCount]:
 
 
 def build_prep_sheet(db: Session, day: dt.date) -> PrepSheet:
-    orders = db.scalars(
-        select(Order)
-        .where(
-            Order.status == "APPROVED",
-            Order.start_date <= day,
-            Order.start_date > day - dt.timedelta(days=PLAN_DAYS),
-        )
-        .order_by(Order.reference)
-    ).all()
+    cooking = fulfilment.on_day(db, day)
     morning: Counter[str] = Counter()
     evening: Counter[str] = Counter()
     modifiers: Counter[str] = Counter()
     names: dict[str, str] = {}
     labels: list[PrepLabel] = []
 
-    for order in orders:
-        number = (day - order.start_date).days + 1
-        meals = order.approved_plan[number - 1]
+    for extras, number in cooking:
+        order = extras.order
+        meals = fulfilment.meals(extras)[number - 1]
         for dishes, counter in ((meals["morning"], morning), (meals["evening"], evening)):
             for dish in dishes:
                 names.setdefault(dish.casefold(), dish)
@@ -79,10 +60,17 @@ def build_prep_sheet(db: Session, day: dt.date) -> PrepSheet:
     counted = [ModifierCount(label=k, count=n) for k, n in modifiers.most_common()]
     return PrepSheet(
         date=day,
-        patients=len(orders),
+        patients=len(cooking),
         morning=_counts(morning, names),
         evening=_counts(evening, names),
         modifiers=counted,
         modifier_summary=", ".join(f"{m.count}x {m.label}" for m in counted),
         labels=labels,
+        awaiting_payment=db.scalar(
+            select(func.count())
+            .select_from(Order)
+            .outerjoin(Billing, Billing.order_id == Order.id)
+            .outerjoin(Cancellation, Cancellation.order_id == Order.id)
+            .where(Order.status == "APPROVED", Cancellation.order_id.is_(None), func.coalesce(Billing.state, "DUE") != "PAID")
+        ) or 0,
     )

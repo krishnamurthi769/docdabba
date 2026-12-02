@@ -221,6 +221,16 @@ def test_unconfirmed_scans_are_hidden_and_purged(client, reads, auth):
     [
         ("get", "/api/v1/orders"),
         ("get", "/api/v1/kitchen/prep-sheet"),
+        ("get", "/api/v1/deliveries"),
+        ("post", "/api/v1/deliveries"),
+        ("post", "/api/v1/orders/x/payment"),
+        ("post", "/api/v1/orders/x/refund"),
+        ("post", "/api/v1/orders/x/cancel"),
+        ("post", "/api/v1/orders/x/skip"),
+        ("post", "/api/v1/orders/x/resume"),
+        ("get", "/api/v1/track"),
+        ("post", "/api/v1/track/payment"),
+        ("post", "/api/v1/track/cancel"),
         ("get", "/api/v1/kitchen/dates"),
         ("get", "/api/v1/tasting-box"),
         ("get", "/api/v1/admin/protocols"),
@@ -261,7 +271,7 @@ def test_approve_twice_is_refused(client, reads, auth):
     url = f"/api/v1/orders/{s['order_id']}/approve"
     first = client.patch(url, json={"dietitian_notes": "ok"}, headers=auth)
     assert first.status_code == 200 and first.json()["order"]["approved_by"] == "Test Dietitian"
-    assert first.json()["prep_sheet"]["patients"] == 1
+    assert first.json()["prep_sheet"]["patients"] == 0 and first.json()["prep_sheet"]["awaiting_payment"] == 1
     assert client.patch(url, json={}, headers=auth).status_code == 409
 
 
@@ -272,7 +282,7 @@ def test_manual_review_needs_plan_and_note(client, reads, auth):
     assert client.patch(url, json={}, headers=auth).status_code == 422
     plan = client.get(f"/api/v1/orders/{s['order_id']}/template?protocol=typhoid", headers=auth).json()
     assert client.patch(url, json={"plan": plan}, headers=auth).status_code == 422
-    assert client.patch(url, json={"plan": plan, "dietitian_notes": "Reviewed"}, headers=auth).status_code == 200
+    assert client.patch(url, json={"plan": plan, "dietitian_notes": "Reviewed", "amount": 2500}, headers=auth).status_code == 200
 
 
 def test_template_carries_the_patients_rules(client, reads, auth):
@@ -401,6 +411,7 @@ def test_prep_sheet_totals(client, reads, auth):
         reads(comorbidities=com, fever_status="active_high")
         s, _ = confirmed(client, data={"allergies": allergy})
         client.patch(f"/api/v1/orders/{s['order_id']}/approve", json={}, headers=auth)
+        assert client.post(f"/api/v1/orders/{s['order_id']}/payment", json={"action": "confirm"}, headers=auth).status_code == 200
     start = client.get("/api/v1/kitchen/dates", headers=auth).json()["next_start"]
     sheet = client.get(f"/api/v1/kitchen/prep-sheet?date={start}", headers=auth).json()
     assert sheet["patients"] == 3

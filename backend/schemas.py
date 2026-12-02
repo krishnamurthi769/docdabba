@@ -223,6 +223,120 @@ class ConfirmResult(BaseModel):
     whatsapp_url: Optional[str]
 
 
+class ServiceDay(BaseModel):
+    date: date
+    day: Optional[int]
+    skipped: bool
+    locked: bool
+    stage: Optional[Stage]
+    stage_label: str
+    morning: list[str]
+    evening: list[str]
+    morning_state: Optional[Literal["DELIVERED", "MISSED"]]
+    evening_state: Optional[Literal["DELIVERED", "MISSED"]]
+
+
+class MenuDish(BaseModel):
+    name: str
+    contains: Optional[list[str]]
+    original: Optional[str]  # the approved dish, when the family chose another
+    options: list[str]
+
+
+class MenuDay(BaseModel):
+    day: int
+    date: Optional[date]
+    locked: bool
+    stage: Stage
+    stage_label: str
+    morning: list[MenuDish]
+    evening: list[MenuDish]
+
+
+class ChoiceOut(BaseModel):
+    day: int
+    box: Literal["morning", "evening"]
+    original: str
+    chosen: str
+    by: str
+
+
+class ChooseRequest(BaseModel):
+    day: int = Field(ge=1, le=7)
+    box: Literal["morning", "evening"]
+    position: int = Field(ge=0, le=7)
+    dish: str = Field(min_length=1, max_length=120)
+
+
+class ChoicesAction(BaseModel):
+    allow: Optional[bool] = None
+    reset: bool = False
+
+
+class EraseRequest(BaseModel):
+    confirm: Literal["DELETE"]
+    reason: str = Field(default="", max_length=60)
+
+
+class DataRequestIn(BaseModel):
+    kind: Literal["copy", "correct"]
+    note: str = Field(default="", max_length=500)
+
+
+class DataRequestOut(BaseModel):
+    id: int
+    order_id: str
+    reference: str
+    patient_name: str
+    phone: str
+    kind: Literal["copy", "correct"]
+    note: str
+    created_at: str
+    done_by: Optional[str]
+    done_at: Optional[str]
+
+
+class ErasureOut(BaseModel):
+    reference: str
+    by: str
+    reason: str
+    at: str
+    amount: Optional[int]
+
+
+class PrivacyOut(BaseModel):
+    retention_days: int
+    enquiry_retention_days: int
+    requests: list[DataRequestOut]
+    erasures: list[ErasureOut]
+
+
+class BillingOut(BaseModel):
+    amount: int
+    state: Literal["DUE", "CLAIMED", "PAID"]
+    utr: str
+    utr_used_on: list[str]  # other orders that gave the same payment number
+    method: str
+    claimed_at: Optional[str]
+    confirmed_by: Optional[str]
+    confirmed_at: Optional[str]
+    note: str
+    refund_due: int
+    refund_amount: Optional[int]
+    refund_ref: str
+    refunded_by: Optional[str]
+
+
+class CancelOut(BaseModel):
+    from_date: date
+    by: str
+    reason: str
+    at: str
+
+
+OrderState = Literal["REVIEW", "PAY", "CHECKING", "SCHEDULED", "ACTIVE", "DONE", "CANCELLED"]
+
+
 class OrderOut(BaseModel):
     id: str
     reference: str
@@ -241,6 +355,132 @@ class OrderOut(BaseModel):
     approved_plan: Optional[list[DayPlan]]
     dietitian_notes: str
     start_date: Optional[date]
+    state: OrderState
+    listed_price: Optional[int]
+    billing: Optional[BillingOut]
+    cancellation: Optional[CancelOut]
+    days: list[ServiceDay]
+    warnings: list[str]
+    customer_whatsapp_url: str
+    swaps_allowed: bool
+    choices: list[ChoiceOut]
+    erase_blocked: Optional[str]
+
+
+class PaymentAction(BaseModel):
+    action: Literal["confirm", "reject", "amount"]
+    method: Literal["upi", "cash", "bank"] = "upi"
+    reference: str = Field(default="", max_length=40)
+    note: str = Field(default="", max_length=300)
+    amount: Optional[int] = Field(default=None, ge=1, le=100_000)
+
+
+class CancelRequest(BaseModel):
+    reason: str = Field(default="", max_length=300)
+
+
+class RefundRequest(BaseModel):
+    reference: str = Field(min_length=3, max_length=60)
+
+
+class DayRequest(BaseModel):
+    date: date
+
+
+class DeliveryMark(BaseModel):
+    order_id: str = Field(max_length=36)
+    date: date
+    box: Literal["morning", "evening"]
+    state: Optional[Literal["DELIVERED", "MISSED"]]
+    note: str = Field(default="", max_length=300)
+
+
+class DeliveryStop(BaseModel):
+    order_id: str
+    reference: str
+    patient_name: str
+    phone: str
+    address: str
+    day: int
+    morning_state: Optional[Literal["DELIVERED", "MISSED"]]
+    evening_state: Optional[Literal["DELIVERED", "MISSED"]]
+    morning_note: str
+    evening_note: str
+
+
+class DeliverySheet(BaseModel):
+    date: date
+    stops: list[DeliveryStop]
+
+
+class TrackRequest(BaseModel):
+    reference: str = Field(max_length=20)
+    phone: str = Field(max_length=20)
+
+    @field_validator("reference")
+    @classmethod
+    def _reference(cls, v: str) -> str:
+        bare = re.sub(r"[^A-Z0-9]", "", v.upper())
+        bare = bare[2:] if bare.startswith("DD") and len(bare) == 8 else bare
+        if not re.fullmatch(r"[A-Z0-9]{6}", bare):
+            raise ValueError("Enter the booking reference, like DD-ABC234.")
+        return f"DD-{bare}"
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+
+class ClaimRequest(BaseModel):
+    utr: str = Field(max_length=40)
+
+    @field_validator("utr")
+    @classmethod
+    def _utr(cls, v: str) -> str:
+        v = re.sub(r"\s", "", v)
+        if not re.fullmatch(r"[0-9]{12}", v):
+            raise ValueError("Enter the 12-digit UPI transaction number (UTR) from your payment app.")
+        return v
+
+
+class UpiOut(BaseModel):
+    link: str
+    qr: str
+    upi_id: str
+    name: str
+
+
+class TrackOut(BaseModel):
+    """What a family sees. No diagnosis, medicine, address or phone number."""
+
+    reference: str
+    first_name: str
+    plan_name: str
+    state: OrderState
+    amount: Optional[int]
+    paid: bool
+    upi: Optional[UpiOut]
+    payment_note: str
+    days: list[ServiceDay]
+    skips_left: int
+    can_cancel: bool
+    cancelled_from: Optional[date]
+    refund_if_cancelled: int
+    refund_due: int
+    refunded: Optional[int]
+    stickers: list[str]
+    danger_signs: list[str]
+    approved_by: Optional[str]
+    menu: list[MenuDay]
+    can_choose: bool
+    erase_blocked: Optional[str]
+    open_requests: list[str]
+
+
+class TrackLogin(BaseModel):
+    token: str
+    order: TrackOut
 
 
 class ApproveRequest(BaseModel):
@@ -249,6 +489,8 @@ class ApproveRequest(BaseModel):
     start_date: Optional[date] = None
     override_red_list: bool = False
     protocol_code: Optional[str] = Field(default=None, max_length=40)
+    amount: Optional[int] = Field(default=None, ge=1, le=100_000)
+    allow_swaps: Optional[bool] = None  # None: allowed unless the order needed manual review
 
     @field_validator("plan")
     @classmethod
@@ -290,6 +532,7 @@ class PrepSheet(BaseModel):
     modifiers: list[ModifierCount]
     modifier_summary: str
     labels: list[PrepLabel]
+    awaiting_payment: int = 0
 
 
 class ApproveResult(BaseModel):

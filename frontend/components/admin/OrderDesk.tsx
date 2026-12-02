@@ -5,21 +5,34 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { packageName, protocols } from "@/lib/catalogue";
 import { Reading } from "@/components/Reading";
-import { stageName, stageShort, words, type DayPlan, type Order, type Stage, type Status } from "@/lib/types";
+import { PaymentPanel } from "./PaymentPanel";
+import { stageName, stageShort, words, type DayPlan, type Order, type Stage } from "@/lib/types";
 
-const BADGE: Record<Status, string> = {
-  PENDING_DIETITIAN_APPROVAL: "border-ink bg-white text-ink",
-  MANUAL_REVIEW_REQUIRED: "border-terra bg-terra text-white",
-  APPROVED: "border-sage bg-sage text-white",
+type Kind = "PENDING" | "MANUAL" | Exclude<Order["state"], "REVIEW">;
+const KINDS: Record<Kind, [string, string]> = {
+  PENDING: ["Pending approval", "border-ink bg-white text-ink"],
+  MANUAL: ["Manual review", "border-terra bg-terra text-white"],
+  PAY: ["Waiting for payment", "border-ink bg-sand text-ink"],
+  CHECKING: ["Check payment", "border-terra bg-white text-terra"],
+  SCHEDULED: ["Scheduled", "border-sage bg-white text-sage"],
+  ACTIVE: ["Delivering", "border-sage bg-sage text-white"],
+  DONE: ["Complete", "border-line bg-white text-mute"],
+  CANCELLED: ["Cancelled", "border-line bg-white text-mute line-through"],
 };
-const SHORT: Record<Status, string> = {
-  PENDING_DIETITIAN_APPROVAL: "Pending approval", MANUAL_REVIEW_REQUIRED: "Manual review", APPROVED: "Approved",
-};
-const FILTERS: ("ALL" | Status)[] = ["ALL", "PENDING_DIETITIAN_APPROVAL", "MANUAL_REVIEW_REQUIRED", "APPROVED"];
+const kindOf = (o: Order): Kind => (o.state === "REVIEW" ? (o.status === "MANUAL_REVIEW_REQUIRED" ? "MANUAL" : "PENDING") : o.state);
+const refundDue = (o: Order) => (o.billing?.refund_due ?? 0) > 0;
+const needsWork = (o: Order) => o.state === "REVIEW" || o.state === "CHECKING" || refundDue(o);
+const FILTERS = ["ALL", ...(Object.keys(KINDS) as Kind[])] as const;
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "");
 
-export function Badge({ status }: { status: Status }) {
-  return <span title={status} className={`inline-block border px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${BADGE[status]}`}>{SHORT[status]}</span>;
+export function Badge({ order }: { order: Order }) {
+  const [text, look] = KINDS[kindOf(order)];
+  return (
+    <span className="inline-flex flex-wrap gap-1.5">
+      <span className={`inline-block border px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${look}`}>{text}</span>
+      {refundDue(order) && <span className="inline-block border border-terra bg-terra px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-white">Refund due</span>}
+    </span>
+  );
 }
 
 interface DeskProps {
@@ -33,8 +46,8 @@ interface DeskProps {
 export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: DeskProps) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
   const [picked, setPicked] = useState<string | null>(null);
-  const shown = orders.filter((o) => filter === "ALL" || o.status === filter);
-  const order = orders.find((o) => o.id === picked) ?? shown.find((o) => o.status !== "APPROVED") ?? shown[0];
+  const shown = orders.filter((o) => filter === "ALL" || kindOf(o) === filter);
+  const order = orders.find((o) => o.id === picked) ?? shown.find(needsWork) ?? shown[0];
 
   if (!orders.length) return <p className="border border-line bg-white p-10 text-center text-mute">No orders yet. Confirmed bookings appear here.</p>;
 
@@ -44,7 +57,7 @@ export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: Des
         <label className="block border-b border-line p-3">
           <span className="sr-only">Show orders with status</span>
           <select className="field" value={filter} onChange={(e) => { setFilter(e.target.value as typeof filter); setPicked(null); }}>
-            {FILTERS.map((f) => <option key={f} value={f}>{f === "ALL" ? "All orders" : SHORT[f]} ({f === "ALL" ? orders.length : orders.filter((o) => o.status === f).length})</option>)}
+            {FILTERS.map((f) => <option key={f} value={f}>{f === "ALL" ? "All orders" : KINDS[f][0]} ({f === "ALL" ? orders.length : orders.filter((o) => kindOf(o) === f).length})</option>)}
           </select>
         </label>
         <ul className="max-h-[70dvh] overflow-y-auto">
@@ -53,14 +66,14 @@ export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: Des
               <button type="button" aria-current={o.id === order?.id} onClick={() => setPicked(o.id)} className={`w-full border-l-4 p-4 text-left ${o.id === order?.id ? "border-terra bg-cream" : "border-transparent hover:bg-cream"}`}>
                 <span className="block font-bold">{o.patient_name}</span>
                 <span className="block text-sm text-mute">{o.reference}, {packageName(o.plan_code)}</span>
-                <span className="mt-2 block"><Badge status={o.status} /></span>
+                <span className="mt-2 block"><Badge order={o} /></span>
               </button>
             </li>
           ))}
           {!shown.length && <li className="p-5 text-center text-mute">None with this status.</li>}
         </ul>
       </aside>
-      {order && <OrderDetail key={order.id + order.status} order={order} token={token} onError={onError} onApproved={onApproved} onPick={setPicked} onKitchen={onKitchen} />}
+      {order && <OrderDetail key={order.id + order.status + (order.cancellation ? "x" : "")} order={order} token={token} onError={onError} onApproved={onApproved} onPick={setPicked} onKitchen={onKitchen} />}
     </div>
   );
 }
@@ -74,10 +87,13 @@ const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: DetailProps) {
   const { extraction: x, draft } = order;
   const approved = order.status === "APPROVED";
+  const closed = approved || order.cancellation !== null; // nothing left to approve
   const manual = order.status === "MANUAL_REVIEW_REQUIRED";
   const [plan, setPlan] = useState<EditDay[]>(() => toEdit(order.approved_plan ?? draft.plan));
   const [notes, setNotes] = useState(order.dietitian_notes);
   const [start, setStart] = useState("");
+  const [swaps, setSwaps] = useState(order.status !== "MANUAL_REVIEW_REQUIRED");
+  const [amount, setAmount] = useState(order.listed_price ? String(order.listed_price) : "");
   const [earliest, setEarliest] = useState("");
   const [template, setTemplate] = useState(draft.protocol_code ?? "typhoid");
   const [stage, setStage] = useState<Stage | "">("");
@@ -89,15 +105,15 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (approved) return;
+    if (closed) return;
     let live = true;
     api<{ next_start: string }>("/api/v1/kitchen/dates", { token })
       .then((d) => { if (live) { setEarliest(d.next_start); setStart(d.next_start); } })
       .catch(onError);
     return () => { live = false; };
-  }, [approved, token, onError]);
+  }, [closed, token, onError]);
 
-  const edited = !approved && draft.plan.length > 0 && JSON.stringify(toPlan(plan)) !== JSON.stringify(draft.plan);
+  const edited = !closed && draft.plan.length > 0 && JSON.stringify(toPlan(plan)) !== JSON.stringify(draft.plan);
   const edit = (i: number, k: "morning" | "evening", v: string) => {
     setViolations([]);
     setOverride(false);
@@ -122,7 +138,7 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
     try {
       await api(`/api/v1/orders/${order.id}/approve`, {
         method: "PATCH", token,
-        body: JSON.stringify({ plan: plan.length ? toPlan(plan) : null, dietitian_notes: notes, start_date: start || null, override_red_list: override, protocol_code: loaded }),
+        body: JSON.stringify({ plan: plan.length ? toPlan(plan) : null, dietitian_notes: notes, start_date: start || null, override_red_list: override, protocol_code: loaded, amount: amount ? Number(amount) : null, allow_swaps: swaps }),
       });
       onPick(order.id);
       await onApproved();
@@ -140,7 +156,7 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
       <header className="border border-line bg-white p-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="text-2xl font-bold">{order.patient_name}</h2>
-          <Badge status={order.status} />
+          <Badge order={order} />
         </div>
         <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[0.9375rem]">
           <Pair k="Reference" v={order.reference} />
@@ -152,6 +168,8 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
           {approved && order.start_date && <Pair k="First delivery" v={new Date(`${order.start_date}T00:00`).toLocaleDateString("en-IN", { dateStyle: "medium" })} />}
         </dl>
       </header>
+
+      {closed && <PaymentPanel order={order} token={token} onError={onError} onChanged={onApproved} />}
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[22rem_1fr]">
         <section aria-label="What the document says" className="space-y-5 border border-line bg-white p-5">
@@ -188,7 +206,7 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
             {edited && <button type="button" onClick={() => { setPlan(toEdit(draft.plan)); setViolations([]); setOverride(false); }} className="flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><RotateCcw size={16} aria-hidden /> Undo edits</button>}
           </div>
 
-          {!plan.length && (
+          {!plan.length && !closed && (
             <div className="mt-4 border border-dashed border-[#8d8677] bg-cream p-5">
               <p>No plan was drafted, because this order needs your judgement. Load the closest protocol as a starting point only if it suits this patient, then edit it. This patient&rsquo;s medicine, allergy and diabetes rules are applied.</p>
               <div className="mt-4 flex flex-wrap gap-3">
@@ -214,7 +232,7 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
                       {(["morning", "evening"] as const).map((k) => (
                         <td key={k} className="py-2 pr-3 last:pr-0 max-md:block max-md:pr-0">
                           <span aria-hidden className="mb-1 block font-semibold md:hidden">{k === "morning" ? "8:00 AM" : "7:00 PM"}</span>
-                          {approved ? <span className="block py-1 whitespace-pre-line">{d[k]}</span> : (
+                          {closed ? <span className="block py-1 whitespace-pre-line">{d[k]}</span> : (
                             <textarea aria-label={`Day ${d.day} ${k} box, one dish per line`} className="field dishes text-[0.9375rem]!" rows={d[k].split("\n").length * 2} value={d[k]} onChange={(e) => edit(i, k, e.target.value)} />
                           )}
                         </td>
@@ -226,17 +244,19 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
             </div>
           )}
 
-          {approved ? (
+          {closed ? (
             <div className="mt-5 space-y-4">
               {order.dietitian_notes && <Block title="Dietitian notes"><p className="whitespace-pre-line">{order.dietitian_notes}</p></Block>}
-              <button type="button" onClick={onKitchen} className="btn btn-line">Open kitchen prep sheet</button>
+              {approved && <button type="button" onClick={onKitchen} className="btn btn-line">Open kitchen prep sheet</button>}
             </div>
           ) : (
             <div className="mt-6 space-y-4 border-t border-line pt-5">
-              <div className="grid gap-4 md:grid-cols-[1fr_12rem]">
+              <div className="grid gap-4 md:grid-cols-[1fr_11rem_9rem]">
                 <label className="block"><span className="label">Dietitian notes{manual ? " (required)" : " (optional)"}</span><textarea className="field" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
                 <label className="block"><span className="label">First delivery</span><input type="date" className="field" min={earliest} value={start} onChange={(e) => setStart(e.target.value)} /></label>
+                <label className="block"><span className="label">Price (₹)</span><input type="number" className="field" min={1} max={100000} step={1} required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
               </div>
+              <label className="flex gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-sage" checked={swaps} onChange={(e) => setSwaps(e.target.checked)} /><span>The family may change up to two dishes a day, only for dishes of the same kind that pass this patient&rsquo;s rules. Calories are not counted.</span></label>
               {error && (
                 <div role="alert" className="border border-terra p-4">
                   <p className="font-semibold">{error}</p>
@@ -248,11 +268,12 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
                   )}
                 </div>
               )}
-              <button type="button" onClick={approve} disabled={busy || !plan.length} className="btn btn-primary w-full sm:w-auto"><Check size={19} aria-hidden /> {busy ? "Approving..." : "Approve & Push to Kitchen"}</button>
+              <button type="button" onClick={approve} disabled={busy || !plan.length || !amount} className="btn btn-primary w-full sm:w-auto"><Check size={19} aria-hidden /> {busy ? "Approving..." : "Approve & Ask for Payment"}</button>
             </div>
           )}
         </section>
       </div>
+      {!closed && <PaymentPanel order={order} token={token} onError={onError} onChanged={onApproved} />}
     </article>
   );
 }

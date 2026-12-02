@@ -5,8 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { api, ApiError } from "@/lib/api";
 import type { Order, TastingBox } from "@/lib/types";
+import { Deliveries } from "./Deliveries";
 import { KitchenSheet } from "./KitchenSheet";
 import { OrderDesk } from "./OrderDesk";
+import { PrivacyDesk } from "./PrivacyDesk";
 import { ProtocolRegister } from "./ProtocolRegister";
 
 const KEY = "docdabba-admin";
@@ -74,7 +76,7 @@ function Login({ expired, onSignIn }: { expired: boolean; onSignIn: (s: Session)
   );
 }
 
-type Tab = "orders" | "kitchen" | "protocols" | "clinics";
+type Tab = "orders" | "kitchen" | "deliveries" | "privacy" | "protocols" | "clinics";
 
 function Desk({ session, onSignOut }: { session: Session; onSignOut: (expired?: boolean) => void }) {
   const { token } = session;
@@ -112,11 +114,13 @@ function Desk({ session, onSignOut }: { session: Session; onSignOut: (expired?: 
     return () => clearInterval(timer);
   }, [load]);
 
-  const open = orders?.filter((o) => o.status !== "APPROVED").length ?? 0;
+  const open = orders?.filter((o) => o.state === "REVIEW" || o.state === "CHECKING" || (o.billing?.refund_due ?? 0) > 0).length ?? 0;
   const tabs: [Tab, string][] = [
-    ["orders", `Orders${open ? ` (${open} open)` : ""}`],
+    ["orders", `Orders${open ? ` (${open} to do)` : ""}`],
     ["kitchen", "Today's Kitchen Prep Sheet"],
+    ["deliveries", "Deliveries"],
     ["protocols", "Protocols"],
+    ["privacy", "Privacy"],
     ["clinics", `Clinic requests${clinics.length ? ` (${clinics.length})` : ""}`],
   ];
 
@@ -148,7 +152,9 @@ function Desk({ session, onSignOut }: { session: Session; onSignOut: (expired?: 
           )}
         </div>
         {tab === "kitchen" && <KitchenSheet token={token} onError={onError} />}
+        {tab === "deliveries" && <Deliveries token={token} onError={onError} />}
         {tab === "protocols" && <ProtocolRegister token={token} onError={onError} />}
+        {tab === "privacy" && <PrivacyDesk token={token} onError={onError} />}
         {tab === "clinics" && <Clinics rows={clinics} />}
       </main>
     </div>

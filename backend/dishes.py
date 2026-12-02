@@ -116,6 +116,26 @@ PROTEIN_TAGS = frozenset({"lentil", "dairy", "soy", "nuts"})
 BY_NAME = {d.name: d for d in DISHES.values()}
 assert len(BY_NAME) == len(DISHES)
 
+# What a dish is for. A family may only change a dish for another of the same kind.
+_KINDS = {
+    "soup": "moong_broth moong_soup veg_soup lauki_soup pumpkin_soup drumstick_soup",
+    "drink": "jeera_water ajwain_water barley_water coconut_water buttermilk turmeric_milk badam_milk",
+    "fruit": "apple pear banana papaya guava orange",
+    "bite": "dates til_laddu badam",
+    "protein": "curd thick_dal paneer_mash tofu_mash palak_dal sprouts paneer_bhurji tofu_bhurji",
+    "vegetable": "potato pumpkin lauki ridge beans_palya beet_carrot",
+}
+CATEGORY: dict[str, str] = {i: kind for kind, ids in _KINDS.items() for i in ids.split()} | {i: "staple" for i in STAPLES}
+assert CATEGORY.keys() == DISHES.keys()
+
+CONTAINS = {"dairy": "milk", "gluten": "wheat or gluten", "nuts": "nuts", "soy": "soy", "sesame": "sesame"}
+
+
+def contains(name: str) -> list[str] | None:
+    """Allergens to show beside a dish. None for a dish written by hand, where we do not know."""
+    dish = BY_NAME.get(name)
+    return [label for tag, label in CONTAINS.items() if tag in dish.tags] if dish else None
+
 # ------------------------------------------------------------------ allergies, as families write them
 ALLERGENS: dict[str, str] = {
     "dairy": r"milk|dairy|curd|yogh?urt|lactose|paneer|ghee|butter\w*|cheese|majjige|dahi|doodh",

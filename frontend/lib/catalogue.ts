@@ -20,6 +20,24 @@ export const personal = data.personal;
 export const packages = data.packages as { code: PlanCode; name: string; price: number | null }[];
 export const packageName = (code: PlanCode) => packages.find((p) => p.code === code)?.name ?? "Match from my document";
 
+const CONTAINS = data.contains as Record<string, string[]>;
+/** Allergens in a dish from our own menus. */
+export const contains = (dish: string): string[] => CONTAINS[dish] ?? [];
+
+export interface WeekDay { day: number; stage: Stage; label: string; morning: string[]; evening: string[] }
+/** The seven days a patient would get when starting at this stage. Same calendar as the kitchen's rules. */
+export function weekOf(p: ProtocolInfo, from: Stage | string): WeekDay[] {
+  const calendar = (data.calendars as Record<string, Record<string, string[]>>)[p.code]?.[from] ?? [];
+  const used: Record<string, number> = {};
+  return calendar.map((code, i) => {
+    const s = p.stages.find((x) => x.code === code)!;
+    const n = used[code] ?? 0;
+    used[code] = n + 1;
+    const m = s.menus[n % s.menus.length]!;
+    return { day: i + 1, stage: s.code, label: s.label, morning: m.morning, evening: m.evening };
+  });
+}
+
 export const GROUPS: { code: PlanCode; title: string }[] = [
   { code: "typhoid", title: "Fever and infection" },
   { code: "digestive", title: "Stomach and liver" },

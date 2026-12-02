@@ -1,6 +1,8 @@
 "use client";
 
 import { AlertTriangle, ArrowLeft, Camera, Check, FileText, ImageUp, LoaderCircle, MessageCircle, Plus, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { CONSENT_TEXT } from "@/lib/site";
@@ -36,6 +38,7 @@ const TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
 function ScannerDialog({ initialPlan, onClose }: { initialPlan: PlanCode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   const top = useRef<HTMLHeadingElement>(null);
   const request = useRef<AbortController | null>(null);
   const [step, setStep] = useState<"form" | "reading" | "result" | "done">("form");
@@ -180,7 +183,7 @@ function ScannerDialog({ initialPlan, onClose }: { initialPlan: PlanCode; onClos
               <span>{CONSENT_TEXT}</span>
             </label>
             <p className="text-sm text-mute">
-              The pages are read by OpenAI&rsquo;s service and are never saved by DocDabba. Your name, phone number and address are not sent with it.
+              The pages are read by OpenAI&rsquo;s service and are never saved by DocDabba. Your name, phone number and address are not sent with it. <Link href="/privacy" target="_blank" className="underline underline-offset-2">Privacy</Link>
             </p>
             <button type="submit" disabled={!consent || !files.length} className="btn btn-primary w-full">Scan prescription</button>
           </form>
@@ -209,10 +212,20 @@ function ScannerDialog({ initialPlan, onClose }: { initialPlan: PlanCode; onClos
               <dt className="text-mute">Your booking reference</dt>
               <dd className="text-3xl font-bold tracking-wide">{done.reference}</dd>
             </dl>
+            <button
+              type="button" className="btn btn-line mb-3 w-full"
+              onClick={() => {
+                try { sessionStorage.setItem("docdabba-track", JSON.stringify({ reference: done.reference, phone: form.phone })); } catch { /* the page asks for them */ }
+                onClose();
+                router.push("/track");
+              }}
+            >
+              Track this order
+            </button>
             {done.whatsapp_url ? (
               <a href={done.whatsapp_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full"><MessageCircle size={20} aria-hidden /> Continue on WhatsApp</a>
             ) : (
-              <p className="border border-line bg-sand p-4">We will contact you on the number you gave. Keep the reference ready.</p>
+              <p className="border border-line bg-sand p-4">We will contact you on the number you gave. Keep the reference: you need it to pay and follow your order.</p>
             )}
           </div>
         )}
@@ -328,6 +341,22 @@ function Result({ scan, saving, onConfirm, onTell, onBack }: { scan: ScanResult;
             </dl>
           )}
         </div>
+      )}
+
+      {draft.plan.length > 0 && (
+        <details className="border border-line bg-white">
+          <summary className="cursor-pointer p-4 font-semibold">{manual ? "See the suggested 7-day menu" : "See all 7 days"}</summary>
+          <ol className="border-t border-line">
+            {draft.plan.map((day) => (
+              <li key={day.day} className="border-b border-line p-4 last:border-b-0">
+                <p className="font-bold">Day {day.day} <span className="font-normal text-mute">{stageName(day.stage, day.stage_label)}</span></p>
+                <p className="mt-1"><span className="text-mute">8 AM: </span>{day.morning.join("; ")}</p>
+                <p className="mt-1"><span className="text-mute">7 PM: </span>{day.evening.join("; ")}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="border-t border-line p-4 text-sm text-mute">After a dietitian approves it, you can change some dishes on your order page.</p>
+        </details>
       )}
 
       {flags.length > 0 && (
