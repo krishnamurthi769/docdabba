@@ -1,0 +1,150 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(jakarta-latin.woff2) format("woff2");font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0a09;font-family:J,sans-serif}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.cam{position:absolute;inset:0;will-change:transform}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hand{position:absolute;font-family:"Ink Free",cursive;font-weight:700;white-space:nowrap}
+.chip{position:absolute;background:#fff;color:#1f1a17;border-radius:999px;padding:18px 34px;font-size:40px;font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.35);white-space:nowrap}
+#cap{position:absolute;left:72px;right:72px;bottom:330px;z-index:5;font-weight:800;font-size:78px;line-height:1.06;letter-spacing:-2px;color:#fff;
+  text-shadow:0 3px 22px rgba(0,0,0,.45)}
+#cap.big{bottom:auto;top:1380px;text-align:center;font-size:104px;letter-spacing:-3px}
+#cap .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .06em .26em;margin-bottom:-.26em}
+#cap .i{display:inline-block;will-change:transform}
+#cap .k .i{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;color:#ffc94a;letter-spacing:-1px;font-size:1.14em}
+#cap .bar{position:absolute;left:0;top:-34px;height:6px;background:#f2ae1c;border-radius:3px}
+#cap.big .bar{left:50%;transform:translateX(-50%)}
+#low{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent 52%,rgba(10,7,4,.72) 92%)}
+.steam path{fill:none;stroke:rgba(255,255,255,.42);stroke-width:16;stroke-linecap:round;filter:blur(6px)}
+#leak{position:absolute;inset:0;pointer-events:none;z-index:6;mix-blend-mode:screen}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse farthest-corner at 50% 45%,transparent 58%,rgba(0,0,0,.45))}
+#grain{position:absolute;inset:-50px;pointer-events:none;opacity:.13;mix-blend-mode:overlay;z-index:8;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#end{position:absolute;left:0;right:0;top:1250px;text-align:center;z-index:5;display:none}
+#end .a{font-size:42px;font-weight:800;letter-spacing:12px;color:#f2ae1c}
+#end .b{font-size:132px;font-weight:800;letter-spacing:-5px;color:#fbf3df;margin-top:18px}
+#end .b i{font-family:Georgia,serif;font-weight:400;color:#ffc94a;letter-spacing:-2px}
+#end .c{font-size:40px;font-weight:600;color:#cfc6b8;margin-top:22px}
+#flash{position:absolute;inset:0;background:#fff3dc;opacity:0;z-index:9;pointer-events:none}
+</style></head>
+<body><div id="stage">
+
+<div class="sc" id="corridor"><div class="cam"><img src="assets/p_11781911.jpg"></div></div>
+
+<div class="sc" id="tablets"><div class="cam"><img src="assets/p_3923166.jpg">
+  <div class="hand" id="tA" style="left:230px;top:1130px;font-size:54px;color:#1d3a8a;transform:rotate(-8deg)">8 AM ✓</div>
+  <div class="hand" id="tB" style="left:520px;top:1060px;font-size:54px;color:#1d3a8a;transform:rotate(-8deg)">2 PM ✓</div>
+  <div class="hand" id="tC" style="left:790px;top:990px;font-size:54px;color:#1d3a8a;transform:rotate(-8deg)">8 PM ✓</div></div></div>
+
+<div class="sc" id="doctor"><div class="cam"><img src="assets/p_6010789.jpg">
+  <div class="hand" id="lf" style="left:470px;top:1060px;font-size:74px;color:#1d3a8a;transform:rotate(-24deg)">Light food.</div>
+  <svg id="lfc" width="420" height="200" viewBox="0 0 420 200" style="position:absolute;left:430px;top:1000px;transform:rotate(-24deg);overflow:visible"><path d="M30 110 C 20 30, 300 10, 380 60 C 440 110, 330 180, 180 176 C 70 172, 0 130, 60 70" fill="none" stroke="#d3312a" stroke-width="8" stroke-linecap="round" stroke-dasharray="1300"/></svg></div></div>
+
+<div class="sc" id="scooter"><div class="cam"><img src="assets/p_39948199.jpg"></div>
+  <div class="chip" id="chip1" style="left:120px;top:470px">🛵 2:04 AM · Arriving in 18 min</div></div>
+
+<div class="sc" id="biryani"><div class="cam"><img src="assets/p_5410401.jpg"></div>
+  <div class="chip" id="chip2" style="left:560px;top:520px;background:#d3312a;color:#fff">🔥 Bestseller</div></div>
+
+<div class="sc" id="bowl"><img src="assets/p_951334.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(40px) brightness(.55)"><div class="cam"><img src="assets/p_951334.jpg" style="inset:auto;left:-210px;top:520px;width:1500px;height:1000px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)"></div></div>
+
+<div class="sc" id="pot"><div class="cam"><img src="assets/p_26246231.jpg"></div>
+  <svg class="steam" id="st1" width="700" height="900" viewBox="0 0 700 900" style="position:absolute;left:200px;top:80px"></svg></div>
+
+<div class="sc" id="woman"><div class="cam"><img src="assets/p_29784226.jpg" id="wimg"></div>
+  <div id="warm" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,170,90,.0),rgba(255,140,60,.25));mix-blend-mode:soft-light;opacity:0"></div></div>
+
+<div class="sc" id="kanji"><div class="cam"><img src="assets/p_32835478.jpg"></div>
+  <div class="hand" id="kn" style="left:90px;top:430px;font-size:84px;color:#fff6e0;transform:rotate(-5deg);text-shadow:0 4px 14px rgba(0,0,0,.5)">ganji · kanji · bisi neeru</div></div>
+
+<div class="sc" id="carrier"><div class="cam"><img src="assets/p_17736978.jpg"></div></div>
+
+<div class="sc" id="tiffin"><div class="cam"><img src="assets/p_16052430.jpg"></div>
+  <svg class="steam" id="st2" width="600" height="600" viewBox="0 0 600 900" style="position:absolute;left:250px;top:-40px"></svg></div>
+
+<div id="low"></div><div id="cap"></div>
+<div id="shade" style="position:absolute;inset:0;z-index:4;background:linear-gradient(180deg,transparent 45%,rgba(8,6,4,.92) 72%);opacity:0"></div><div id="end"><div class="a">NOT A RESTAURANT.</div><div class="b">Coming <i>soon.</i></div><div class="c">Follow, so you’re first.</div></div>
+<div id="leak"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+</div>
+<script>
+const VO=[{"id": "v01", "s": 0.55, "d": 2.35, "hold": 2.7, "text": "When you leave the hospital, they give you *two* *things.*", "look": ""}, {"id": "v02", "s": 5.85, "d": 1.15, "hold": 1.68, "text": "*Tablets…* with exact timings.", "look": ""}, {"id": "v03", "s": 8.93, "d": 1.35, "hold": 1.85, "text": "And two words. *“Light* *food.”*", "look": ""}, {"id": "v04", "s": 12.88, "d": 2.15, "hold": 2.53, "text": "At *2* *AM,* your phone can bring you *biryani.*", "look": ""}, {"id": "v05", "s": 17.81, "d": 1.55, "hold": 2.02, "text": "But not one bowl of *ganji.*", "look": "big"}, {"id": "v06", "s": 22.13, "d": 1.55, "hold": 2.02, "text": "Because ganji isn’t made in *restaurants.*", "look": ""}, {"id": "v07", "s": 25.95, "d": 1.75, "hold": 2.19, "text": "It’s made by someone who *loves* *you.*", "look": ""}, {"id": "v08", "s": 30.14, "d": 1.75, "hold": 2.19, "text": "Soon… she’ll make it for *you* *too.*", "look": ""}, {"id": "v09", "s": 34.33, "d": 1.15, "hold": 1.68, "text": "Something *warm* is coming.", "look": "big"}];const V=Object.fromEntries(VO.map(v=>[v.id,v]));const SC=[{"id": "corridor", "a": 0, "b": 5.7}, {"id": "tablets", "a": 5.7, "b": 8.78}, {"id": "doctor", "a": 8.78, "b": 12.78}, {"id": "scooter", "a": 12.78, "b": 14.213}, {"id": "biryani", "a": 14.213, "b": 17.61}, {"id": "bowl", "a": 17.61, "b": 22.03}, {"id": "pot", "a": 22.03, "b": 25.45}, {"id": "woman", "a": 25.45, "b": 29.99}, {"id": "kanji", "a": 29.99, "b": 34.18}, {"id": "carrier", "a": 34.18, "b": 35.43}, {"id": "tiffin", "a": 35.43, "b": 41.71}];const END={a:37.010};const DUR=40.71;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), pr=(t,a,b)=>cl((t-a)/(b-a));
+const eo=p=>1-Math.pow(1-p,3), eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const back=p=>{const c=1.6;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const $=id=>document.getElementById(id);
+const reveal=(el,p)=>{el.style.clipPath=`inset(-40px ${100-100*p}% -40px -20px)`};
+// camera moves per scene: focus point (% of frame), start/end scale, pan, rotation, look
+const CAM={
+ corridor:{f:[50,44],s:[1.05,1.32]},
+ tablets:{f:[62,58],s:[1.0,1.18]},
+ doctor:{f:[60,58],s:[1.06,1.28],r:[0,-2]},
+ scooter:{f:[50,50],s:[1.0,1.06],x:[160,-160]},
+ biryani:{f:[50,50],s:[1.15,1.25],r:[0,10]},
+ bowl:{f:[50,58],s:[1.0,1.14],look:'saturate(.65) brightness(.92)'},
+ pot:{f:[48,40],s:[1.04,1.16],y:[30,-30]},
+ woman:{f:[62,40],s:[1.02,1.22]},
+ kanji:{f:[45,45],s:[1.1,1.24],r:[-3,3]},
+ carrier:{f:[58,55],s:[1.0,1.16]},
+ tiffin:{f:[50,42],s:[1.12,1.0]},
+};
+function steam(id,t,n,w,h){let s='';for(let i=0;i<n;i++){const x=w*(.25+.5*i/(n-1||1)),k=Math.sin(t*1.2+i*1.7)*40;
+  s+=`<path d="M${x} ${h} C ${x-60+k} ${h*.75}, ${x+60-k} ${h*.5}, ${x+k*.6} ${h*.32} S ${x-50} ${h*.08}, ${x+20} 0" stroke-dasharray="${h*1.3}" stroke-dashoffset="${(-(t*200+i*170))%(h*2.6)}"/>`}
+  $(id).innerHTML=s}
+let lastCap='';
+window.render=function(t){
+  let cur=null;
+  for(const s of SC){const on=t>=s.a&&t<s.b;$(s.id).style.display=on?'block':'none';if(on)cur=s}
+  if(cur){const c=CAM[cur.id],p=eio(pr(t,cur.a,cur.b)),u=t-cur.a;
+    const sc=c.s[0]+(c.s[1]-c.s[0])*p, x=c.x?c.x[0]+(c.x[1]-c.x[0])*p:0, y=c.y?c.y[0]+(c.y[1]-c.y[0])*p:0, r=c.r?c.r[0]+(c.r[1]-c.r[0])*p:0;
+    // a tiny handheld drift so it never feels like a slideshow
+    const hx=Math.sin(t*1.3)*4, hy=Math.cos(t*1.07)*5;
+    const pop=1+.05*(1-eo(pr(u,0,.35)));
+    const cam=$(cur.id).querySelector('.cam');cam.style.transformOrigin=`${c.f[0]}% ${c.f[1]}%`;
+    cam.style.transform=`translate(${x+hx}px,${y+hy}px) scale(${sc*pop}) rotate(${r}deg)`;
+    cam.style.filter=c.look||'';
+    // whip blur at the cut into the scooter
+    if(cur.id==='scooter'){cam.style.filter=`blur(${12*(1-pr(u,0,.18))}px)`}
+    if(cur.id==='doctor'){const rem=cur.b-t;if(rem<.18)cam.style.filter=`blur(${(1-rem/.18)*12}px)`}
+    // scene graphics
+    if(cur.id==='tablets'){[['tA',.55],['tB',.95],['tC',1.35]].forEach(([id,a])=>reveal($(id),pr(u,a,a+.35)))}
+    if(cur.id==='doctor'){reveal($('lf'),pr(t,V.v03.s+1.05,V.v03.s+2.0));$('lfc').firstElementChild.style.strokeDashoffset=1300*(1-eo(pr(t,V.v03.s+2.0,V.v03.s+2.5)))}
+    if(cur.id==='scooter'){const q=back(pr(u,.35,.65));$('chip1').style.opacity=cl(q*1.5);$('chip1').style.transform=`scale(${q})`}
+    if(cur.id==='biryani'){const q=back(pr(u,.2,.5));$('chip2').style.opacity=cl(q*1.5);$('chip2').style.transform=`scale(${q}) rotate(${(1-q)*20+6}deg)`}
+    
+    if(cur.id==='woman'){const w=eo(pr(u,.6,2.4));$('wimg').style.filter=`sepia(${.55*w}) saturate(${1+.5*w}) brightness(${1+.06*w})`;$('warm').style.opacity=w}
+    if(cur.id==='kanji'){reveal($('kn'),pr(u,.7,1.9))}
+    
+  }
+  // kinetic captions: each word rises out of a mask as it is spoken; keywords switch to gold serif italic
+  const vi=VO.findIndex(v=>t>=v.s-.1&&t<(VO[VO.indexOf(v)+1]?Math.min(VO[VO.indexOf(v)+1].s-.12,v.s+v.d+v.hold):v.s+v.d+v.hold));
+  const v=VO[vi], key=v?v.id:'';
+  if(key!==lastCap){lastCap=key;const c=$('cap');c.className=v?v.look:'';
+    c.innerHTML=v?'<div class="bar"></div>'+v.text.split(' ').map(w=>{const k=w.startsWith('*');w=w.replace(/\*/g,'');return `<span class="m${k?' k':''}"><span class="i">${w}</span></span>`}).join(' '):''}
+  if(v){const c=$('cap'),ws=[...c.querySelectorAll('.m')],plain=v.text.replace(/\*/g,'');
+    let acc=0;const tot=ws.reduce((n,w)=>n+w.textContent.length+1,0);
+    ws.forEach((w,i)=>{const a=v.s+v.d*.93*acc/tot;acc+=w.textContent.length+1;
+      const q=pr(t,a-.04,a+.42),e1=1-Math.pow(1-q,4),k=w.classList.contains('k');
+      const i2=w.firstElementChild;i2.style.transform=`translateY(${(1-e1)*105}%) rotate(${(1-e1)*(k?-6:3)}deg) scale(${k?1+.18*(1-e1)*(1-e1)+.0*e1:1})`;
+      i2.style.filter=`blur(${(1-e1)*6}px)`;i2.style.opacity=q>0?1:0});
+    const nx=VO[vi+1],end=nx?Math.min(nx.s-.12,v.s+v.d+v.hold):v.s+v.d+v.hold,out=eio(pr(t,end-.32,end));
+    c.style.opacity=1-out;c.style.transform=`translateY(${-out*36}px)`;c.style.filter=`blur(${out*8}px)`;
+    const bar=c.querySelector('.bar');bar.style.width=(160*eo(pr(t,v.s-.1,v.s+.5)))+'px';
+    // keep the next line from reading over the end card
+    if(t>=END.a-.05)c.style.opacity=0}
+  else{$('cap').style.opacity=0}
+  // end card
+  $('shade').style.opacity=eo(pr(t,END.a-.1,END.a+.6));const e=$('end');e.style.display=t>=END.a?'block':'none';
+  [...e.children].forEach((c,i)=>{const q=eo(pr(t,END.a+.2+i*.4,END.a+.65+i*.4));c.style.opacity=q;c.style.transform=`translateY(${(1-q)*40}px)`});
+  // light leak drifting
+  const lx=50+Math.sin(t*.35)*40, ly=30+Math.cos(t*.27)*25;
+  $('leak').style.background=`radial-gradient(circle at ${lx}% ${ly}%,rgba(255,170,80,.22),transparent 45%)`;
+  $('grain').style.transform=`translate(${(Math.sin(t*37)*20).toFixed(0)}px,${(Math.cos(t*29)*20).toFixed(0)}px)`;
+  // soft flash on every cut
+  let fl=0;SC.forEach(s=>{if(t>=s.a&&t<s.a+.12&&s.a>0)fl=Math.max(fl,.28*(1-(t-s.a)/.12))});$('flash').style.opacity=fl;
+};
+if(!location.search.includes('still')){const t0=performance.now();(function loop(){render(((performance.now()-t0)/1000)%(DUR+.5));requestAnimationFrame(loop)})()}else render(0);
+</script></body></html>

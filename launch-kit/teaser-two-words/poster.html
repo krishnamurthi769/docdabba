@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(jakarta-latin.woff2) format("woff2");font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0b0a09;font-family:J,sans-serif;overflow:hidden}
+#p{position:relative;overflow:hidden;background:#0b0a09}
+#ph{position:absolute;object-fit:cover}
+.shade{position:absolute;inset:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse farthest-corner at 50% 45%,transparent 58%,rgba(0,0,0,.5))}
+#leak{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at 78% 18%,rgba(255,170,80,.20),transparent 45%)}
+#grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#txt{position:absolute;color:#fff;text-shadow:0 3px 22px rgba(0,0,0,.45)}
+#txt .bar{width:150px;height:6px;border-radius:3px;background:#f2ae1c;margin-bottom:30px}
+#txt h1{font-weight:800;letter-spacing:-.035em;line-height:1.04}
+#txt h1 i{font-family:Georgia,serif;font-weight:400;color:#ffc94a;letter-spacing:-.01em;font-size:1.14em}
+#txt .tag{font-weight:800;letter-spacing:.3em;color:#f2ae1c;font-size:.3em}
+#txt .sub{color:#d9d0c2;font-weight:600}
+</style></head>
+<body><div id="p"><img id="ph" src="assets/p_16052430.jpg"><div class="shade" id="sh"></div><div id="leak"></div><div id="vig"></div><div id="grain"></div>
+<div id="txt"><div class="bar"></div><h1>Something <i>warm</i><br>is coming.</h1><div class="sub" id="sub">Not a restaurant. Follow, so you’re first.</div></div></div>
+<script>
+const q=new URLSearchParams(location.search),W=+q.get('w'),H=+q.get('h'),L=q.get('l');
+const p=document.getElementById('p'),ph=document.getElementById('ph'),sh=document.getElementById('sh'),tx=document.getElementById('txt'),h1=tx.querySelector('h1'),sub=document.getElementById('sub'),bar=tx.querySelector('.bar');
+p.style.width=W+'px';p.style.height=H+'px';
+if(L==='wide'){ // photo right, words left
+  Object.assign(ph.style,{left:W*.42+'px',top:0,width:W*.58+'px',height:H+'px',objectPosition:'50% 42%'});
+  sh.style.background=`linear-gradient(90deg,#0b0a09 ${42}%,rgba(11,10,9,.0) 62%)`;
+  Object.assign(tx.style,{left:W*.06+'px',top:'50%',transform:'translateY(-50%)',width:W*.5+'px'});
+  h1.style.fontSize=W*.052+'px';h1.style.whiteSpace='nowrap';sub.style.fontSize=W*.019+'px';sub.style.marginTop='34px';
+}else{ // photo full, words over the lower part
+  Object.assign(ph.style,{left:0,top:0,width:W+'px',height:H+'px',objectPosition:L==='square'?'50% 38%':'50% 30%'});
+  sh.style.background='linear-gradient(180deg,transparent 45%,rgba(10,7,4,.82) 86%)';
+  Object.assign(tx.style,{left:0,right:0,bottom:H*.075+'px',textAlign:'center'});
+  bar.style.margin='0 auto 28px';h1.style.fontSize=W*(L==='square'?.082:.098)+'px';sub.style.fontSize=W*.031+'px';sub.style.marginTop='22px';
+}
+</script></body></html>
