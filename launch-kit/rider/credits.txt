@@ -1,0 +1,17 @@
+Food photos printed on the delivery bag in rider_art_post.png and rider_art_story.png
+(the same photos the website uses; see frontend/lib/credits.ts)
+
+Credit line to put in the post caption:
+Photos: Yummy O Yummy (CC BY 2.0), Ramesh lalwani (CC BY-SA 4.0), Dhivya Bharathi Official (CC BY-SA 4.0), jules / stone soup (CC BY 2.0), via Wikimedia Commons.
+
+Palak dal  - "Dal Palak Spinach and lentil curry (15914333462)" by Yummy O Yummy, CC BY 2.0
+             https://commons.wikimedia.org/wiki/File:Dal_Palak_Spinach_and_lentil_curry_(15914333462).jpg
+Idli       - "Idli for breakfast" by Ramesh lalwani, CC BY-SA 4.0
+             https://commons.wikimedia.org/wiki/File:Idli_for_breakfast.jpg
+Papaya     - "Papali" by Dhivya Bharathi Official, CC BY-SA 4.0
+             https://commons.wikimedia.org/wiki/File:Papali.jpg
+Soup       - "Carrot soup spoon" by jules / stone soup, CC BY 2.0
+             https://commons.wikimedia.org/wiki/File:Carrot_soup_spoon.jpg
+
+The photos were cropped into circles (make_food_stickers.py). CC BY-SA asks that work built from those two photos is shared
+under the same licence. To avoid that, swap the idli and papaya stickers for your own kitchen's photos before posting.
