@@ -1,0 +1,21 @@
+DocDabba short: 23 seconds
+
+[  0.0s] HOOK  (title)
+   Voice: Back home after typhoid? The doctor said: eat light.
+   On screen: Back home after typhoid?
+
+[  5.8s] SCAN  (screen, m_scan)
+   Voice: Send us the prescription.
+   On screen: Send the prescription
+
+[  8.8s] PLAN  (screen, track_day)
+   Voice: A dietitian approves your seven-day plan.
+   On screen: A dietitian approves your plan
+
+[ 12.8s] CHANGE  (screen, track_change)
+   Voice: Swap a dish or skip a day. Only safe choices.
+   On screen: Swap a dish. Skip a day.
+
+[ 17.8s] END  (end)
+   Voice: Two warm dabbas a day. DocDabba.
+   On screen: Two warm dabbas a day.

@@ -1,0 +1,48 @@
+DocDabba film: 85 seconds
+
+[  0.0s] HOOK  (title)
+   Voice: After a hospital discharge, the doctor says: eat light, soft food, with no oil.
+   On screen: “Eat light. Soft food. No oil.”
+
+[  8.3s] PROBLEM  (title)
+   Voice: But at home, families are tired. So patients eat whatever is easy.
+   On screen: At home, everyone is tired.
+
+[ 15.4s] BRAND  (logo)
+   Voice: DocDabba fixes that. Recovery meals, cooked the way your doctor advised.
+   On screen: Recovery meals, cooked the way your doctor advised.
+
+[ 22.9s] SCAN  (screen, scan_form)
+   Voice: Send a photo of the prescription.
+   On screen: 1  Send the prescription
+
+[ 26.3s] READ  (screen, scan_result)
+   Voice: It is read twice, and fixed safety rules, not A.I., choose the food.
+   On screen: 2  Read twice. Rules choose the food
+
+[ 33.4s] SAFETY  (screen, scan_result)
+   Voice: A diabetic patient on an antibiotic? Sugary foods and paneer are swapped, with a timing note for the box.
+   On screen: Medicines and illnesses change the menu
+
+[ 43.1s] DIETITIAN  (screen, admin_review)
+   Voice: A registered dietitian checks every plan before anything is cooked.
+   On screen: 3  A dietitian approves every plan
+
+[ 48.8s] PLANNER  (screen, track_change)
+   Voice: Families plan each day: swap a dish, or skip a day. Only choices that are safe for them.
+   On screen: 4  Families adjust each day, safely
+
+[ 57.4s] EXTRAS  (screen, track_extras)
+   Voice: They can even add a meal for the person caring for them.
+   On screen: Add a caregiver meal
+
+[ 62.1s] KITCHEN  (screen, kitchen)
+   Voice: The kitchen gets one prep sheet, the rider gets the route, and families get WhatsApp updates.
+   On screen: 5  Kitchen, delivery and updates
+
+[ 70.2s] PROOF  (stats)
+   Voice: Menus for twenty conditions. Pay only after approval. Privacy built in.
+
+[ 77.7s] END  (end)
+   Voice: DocDabba. Not a restaurant. A recovery diet.
+   On screen: Not a restaurant. A recovery diet.
