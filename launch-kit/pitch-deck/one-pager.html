@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>DocDabba: one-page summary</title>
+<style>
+@page{size:A4;margin:0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:210mm;height:297mm;font-family:Calibri,Arial,sans-serif;color:#1f1a17;background:#fbf3df;font-size:10pt;line-height:1.3}
+.top{background:#0e4b45;color:#fbf3df;padding:9mm 14mm 7mm;display:flex;gap:9mm;align-items:center}
+.top img.logo{height:9mm}
+.top h1{font-family:Georgia,serif;font-size:21pt;line-height:1.1;margin:4mm 0 2mm}
+.top h1 i{color:#f2ae1c}
+.top p{font-size:11pt;opacity:.95}
+.top .ph{width:40mm;height:44mm;border-radius:4mm;object-fit:cover;flex:none}
+main{padding:6mm 14mm 0;display:grid;grid-template-columns:1fr 1fr;gap:4.2mm 8mm}
+h2{font-family:Georgia,serif;font-size:12.5pt;color:#b84a27;margin-bottom:1.6mm}
+ul{padding-left:4.5mm}li{margin-bottom:.8mm}
+.full{grid-column:1/3}
+.box{background:#fff;border-radius:3mm;padding:3mm 4.5mm;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;font-size:9.8pt}
+td{padding:1mm 2mm;border-bottom:1px solid #eadfc6;vertical-align:top}
+td:first-child{font-weight:700;width:30%}
+.steps{display:flex;gap:2.5mm}
+.steps div{flex:1;background:#fff;border-radius:3mm;padding:2.5mm 3mm;font-size:9.5pt}
+.steps b{display:block;color:#0e4b45;font-size:10pt}
+.steps span{display:inline-block;background:#f2ae1c;border-radius:50%;width:5mm;height:5mm;text-align:center;font-weight:700;font-size:8.5pt;line-height:5mm;margin-bottom:1mm}
+.ask{background:#f2ae1c;border-radius:3mm;padding:3mm 4.5mm}
+.ask h2{color:#1f1a17}
+.foot{position:absolute;bottom:7mm;left:14mm;right:14mm;font-size:8.5pt;color:#7a7064;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="top">
+  <div style="flex:1">
+    <img class="logo" src="../../frontend/public/brand/docdabba-logo-horizontal-reversed.svg">
+    <h1>Not a restaurant. <i>A recovery diet.</i></h1>
+    <p>DocDabba is India’s <b>pathya</b> food platform: simple recovery meals cooked by women at home, approved by a Registered Dietitian, and delivered at fixed times to people who are ill.</p>
+  </div>
+  <img class="ph" src="../teaser-two-words/assets/p_32835478.jpg">
+</div>
+<main>
+  <section><h2>The problem</h2>
+    <p>Doctors tell patients to “eat light food”, but no food app sells ragi kanji, rice ganji or even a flask of hot water. Three people fall into this gap:</p>
+    <ul><li><b>Busy families</b>, where someone must cook twice: family food and mild food for the patient.</li>
+    <li><b>PG residents</b>, who take leave and go home just to eat right.</li>
+    <li><b>People living alone</b>, too weak to cook and without Amma’s recipes.</li></ul></section>
+  <section><h2>The solution</h2>
+    <table>
+      <tr><td>Restaurant</td><td>A home amma cooking pathya food in her own kitchen</td></tr>
+      <tr><td>Customer</td><td>A patient recovering (typhoid first)</td></tr>
+      <tr><td>Menu</td><td>Set for the illness; a Registered Dietitian approves it</td></tr>
+      <tr><td>Timing</td><td>Fixed morning, afternoon and evening slots</td></tr>
+      <tr><td>Delivery</td><td>One ride, many doors</td></tr>
+    </table>
+    <p style="margin-top:1.5mm">7- or 15-day plans, or single items like ganji. Every order’s cooking video goes to the family on WhatsApp.</p></section>
+  <section class="full"><h2>How an order moves</h2>
+    <div class="steps">
+      <div><span>1</span><b>Prescription</b>Uploaded or sent on WhatsApp</div>
+      <div><span>2</span><b>Approved</b>Plan drafted from our protocol; dietitian signs off</div>
+      <div><span>3</span><b>Paid first</b>UPI before any cooking</div>
+      <div><span>4</span><b>Amma cooks</b>From one prep sheet; films a short video</div>
+      <div><span>5</span><b>On time</b>Rider route at the plan’s fixed slots</div>
+    </div></section>
+  <section class="box"><h2>Built so far</h2>
+    <p>A working MVP: prescription reader (images never stored), rule engine with condition protocols and a Red List of foods, dietitian dashboard, kitchen prep and delivery sheets, family tracking with safe dish swaps, WhatsApp templates.</p>
+    <p style="margin-top:1.2mm;color:#7a7064;font-size:9.5pt">FastAPI · Next.js · PostgreSQL-ready · OpenAI vision (reading only) · UPI</p></section>
+  <section class="box"><h2>Market and model</h2>
+    <p>About <b>4.9 million</b> typhoid cases a year in India (Lancet RH-SEA, 2026, modelled). We start with typhoid and fever in Yadgir, Karnataka, then add jaundice, after-surgery and after-delivery plans.</p>
+    <p style="margin-top:1.2mm">Revenue from prepaid plans, single items and extras. Our estimate: ₹1,800–2,000 per 7-day plan pays cooks and riders fairly. Commission split to be set by the pilot.</p></section>
+  <section><h2>Where we are, honestly</h2>
+    <p><b>Done:</b> working MVP, typhoid protocol drafted, pilot kitchen, launch content.<br><b>Not yet:</b> paying customers, FSSAI registration, clinic tie-ups, dietitian sign-off.</p>
+    <p style="margin-top:1.5mm"><b>Next 90 days:</b> FSSAI and dietitian sign-off → first 20 paying families → measure reorders, cost per meal and on-time delivery.</p></section>
+  <section class="ask"><h2>Team and ask</h2>
+    <p><b>Krishna Murthi</b>, founder (product and tech, built the MVP). The founder’s mother runs the pilot kitchen. A Registered Dietitian is being onboarded.</p>
+    <p style="margin-top:1.5mm"><b>We’re asking for:</b> pilot funding to pay cooks and riders fairly, clinic introductions, a dietitian or doctor advisor, and incubation.</p></section>
+</main>
+<div class="foot"><span>DocDabba · December 2026</span><span>Food supports recovery alongside the doctor’s treatment. It is not a medical treatment.</span></div>
+</body></html>
