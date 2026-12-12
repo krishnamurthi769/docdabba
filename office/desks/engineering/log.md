@@ -120,3 +120,11 @@ Newest entries at the top. Format:
 - Ops: the API now runs on 8001 (terminal "DocDabba API 8001") and frontend/.env.local points at 8001.
   Added .claude/launch.json ("website") to start the site.
 - Not yet restyled: the order view after tracking, the upload window, the staff dashboard (functional, plain).
+
+## 2026-12-12: Project on GitHub
+- Public repo (founder's choice, for the team): https://github.com/krishnamurthi769/docdabba
+- Added README (front page), docs/HOW-IT-WORKS.md (old README), SECURITY.md, CONTRIBUTING.md, .gitattributes,
+  root .gitignore (no .env, databases, backups or rendered .mp4) and CI (API tests + website typecheck/build).
+- CI failed at first: a fresh install pulled newer httpx2/httpcore2. Fixed with backend/constraints.txt (exact
+  versions that pass). CI is green.
+- Uploads drop on this connection: push big changes in small commits.
