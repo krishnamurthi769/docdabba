@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Two words poster</title>
+<!--
+  "The doctor wrote two words." A flat-lay of a real-looking OPD prescription on a terracotta table.
+  Render with shoot.py. Format is picked by ?f=post|story|square|wide.
+-->
+<style>
+@font-face { font-family: 'Jakarta'; src: url('jakarta-latin.woff2') format('woff2'); font-weight: 200 800; }
+
+:root {
+  --terra: #b84a27; --terra-deep: #9c3d1f; --cream: #fbf3df; --ink: #1f1a17; --gold: #f2ae1c; --green: #0e4b45;
+  --biro: #1d3a8a; --pencil: #3b3a3a; --redpen: #d3312a; --paper: #fdfbf4;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--terra); }
+body { font-family: 'Jakarta', 'Segoe UI', Arial, sans-serif; color: var(--ink); overflow: hidden; }
+
+#canvas { position: relative; overflow: hidden; background: var(--terra); }
+/* table light: a soft window glow from the top left, and grain */
+#canvas::before { content: ""; position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(120% 80% at 18% 8%, rgba(255,214,170,.38), transparent 60%),
+              radial-gradient(90% 70% at 100% 100%, rgba(60,15,5,.35), transparent 70%); }
+.grain { position: absolute; inset: 0; z-index: 50; pointer-events: none; mix-blend-mode: multiply; opacity: .32; }
+
+/* ------------------------------------------------ headline */
+.head { position: absolute; z-index: 10; color: var(--cream); }
+.kicker { font-weight: 800; font-size: 19px; letter-spacing: 5px; opacity: .78; text-transform: uppercase; }
+.h1 { font-weight: 800; letter-spacing: -0.035em; line-height: .98; margin-top: 18px; }
+.h1 .hl { color: var(--gold); }
+
+/* ------------------------------------------------ the scene (all objects, one coordinate box 1000 x 860) */
+.scene { position: absolute; width: 1000px; height: 860px; transform-origin: 0 0; z-index: 5; }
+
+/* the prescription */
+.rx { position: absolute; left: 0; top: 0; width: 610px; height: 820px; background: var(--paper);
+  transform: rotate(-3.2deg); border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 18px 30px -8px rgba(60,15,5,.55), 0 40px 70px -20px rgba(60,15,5,.45);
+  background-image:
+    radial-gradient(160% 120% at 0% 0%, rgba(255,255,255,.9), rgba(242,236,220,.0) 55%),
+    linear-gradient(180deg, transparent 49.6%, rgba(0,0,0,.045) 50%, transparent 50.6%), /* old fold */
+    linear-gradient(90deg, rgba(0,0,0,.02), transparent 8%, transparent 92%, rgba(0,0,0,.03));
+}
+.rx .lh { padding: 30px 38px 16px; border-bottom: 3px double #1e5c56; display: flex; gap: 16px; align-items: center; }
+.rx .cross { width: 52px; height: 52px; position: relative; flex: none; }
+.rx .cross::before, .rx .cross::after { content: ""; position: absolute; background: #1e5c56; border-radius: 3px; }
+.rx .cross::before { left: 18px; top: 2px; width: 16px; height: 48px; }
+.rx .cross::after { left: 2px; top: 18px; width: 48px; height: 16px; }
+.rx .clinic { font-family: Georgia, 'Times New Roman', serif; color: #1e5c56; }
+.rx .clinic b { display: block; font-size: 27px; letter-spacing: .5px; }
+.rx .clinic span { font-family: 'Jakarta', sans-serif; font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase; opacity: .85; }
+.rx .clinic small { display: block; font-family: 'Jakarta', sans-serif; font-size: 12.5px; margin-top: 3px; opacity: .7; }
+.rx .fields { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px 22px; padding: 18px 38px 0; font-size: 14px; color: #4a5a58; font-weight: 600; }
+.rx .fields div { border-bottom: 1.5px dotted #9fb1ae; height: 34px; position: relative; }
+.rx .fields .v { position: absolute; left: 70px; bottom: -2px; }
+.rx .bigrx { position: absolute; left: 34px; top: 212px; font-family: Georgia, serif; font-style: italic; font-size: 64px; color: #1e5c56; opacity: .9; }
+.rx .foot { position: absolute; left: 38px; right: 38px; bottom: 26px; border-top: 1.5px solid #9fb1ae; padding-top: 9px;
+  font-size: 11.5px; color: #6c7b79; letter-spacing: .4px; display: flex; justify-content: space-between; }
+
+/* handwriting: letters are split and jittered by the script, so no two look the same */
+.hand { position: absolute; white-space: nowrap; }
+.hand > i { display: inline-block; font-style: normal; }
+.biro { font-family: 'Segoe Script', 'Ink Free', cursive; color: var(--biro); opacity: .92; text-shadow: 0 0 .6px rgba(29,58,138,.6); }
+.pencil { font-family: 'Ink Free', 'Segoe Print', cursive; color: var(--pencil); }
+
+/* the tea ring */
+.ring { position: absolute; width: 170px; height: 170px; border-radius: 50%;
+  border: 7px solid rgba(150,95,40,.20); box-shadow: inset 0 0 0 2px rgba(150,95,40,.12), 0 0 0 1px rgba(150,95,40,.08);
+  filter: blur(.6px); mix-blend-mode: multiply; }
+
+/* sticky note */
+.note { position: absolute; width: 392px; height: 410px; background: #ffe36e; transform: rotate(4.5deg);
+  box-shadow: 0 20px 26px -14px rgba(60,15,5,.6), 0 2px 3px rgba(60,15,5,.18);
+  background-image: linear-gradient(180deg, rgba(0,0,0,.06), transparent 14%), linear-gradient(160deg, rgba(255,255,255,.35), transparent 40%);
+  clip-path: polygon(0 0, 100% 0, 100% 93%, 93% 100%, 0 100%); }
+.note::after { content: ""; position: absolute; right: 0; bottom: 0; width: 7%; height: 7%;
+  background: linear-gradient(135deg, #e4c44a 50%, transparent 50%); }
+.tape { position: absolute; width: 130px; height: 38px; background: rgba(255,255,255,.55); z-index: 7;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12); clip-path: polygon(2% 8%, 98% 0, 100% 92%, 0 100%); }
+
+/* blister strip */
+.strip { position: absolute; width: 330px; height: 132px; border-radius: 14px; transform: rotate(-17deg);
+  background: linear-gradient(160deg, #eef1f4, #b9c0c8 55%, #dde2e7); box-shadow: 0 14px 20px -10px rgba(60,15,5,.6);
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; padding: 12px 14px; gap: 8px; }
+.pill { border-radius: 30px; background: radial-gradient(60% 60% at 35% 30%, #fff, #e9e3d6 60%, #cfc6b4);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.2); transform: scale(.82, .92); }
+.pill.gone { background: radial-gradient(80% 80% at 50% 50%, #a9b0b8, #8d949c); box-shadow: inset 0 2px 4px rgba(0,0,0,.35);
+  clip-path: polygon(8% 20%, 40% 2%, 70% 12%, 96% 30%, 88% 70%, 60% 98%, 20% 90%, 2% 60%); }
+
+/* ballpoint pen */
+.pen { position: absolute; width: 560px; height: 26px; transform: rotate(-36deg); filter: drop-shadow(0 12px 8px rgba(60,15,5,.45)); }
+.pen .body { position: absolute; left: 40px; top: 2px; width: 470px; height: 22px; border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f2ee 35%, #cfcfc8 100%); }
+.pen .tip { position: absolute; left: 0; top: 6px; width: 46px; height: 14px; background: linear-gradient(180deg,#e5e5e0,#a9a9a2);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.pen .tip::before { content: ""; position: absolute; left: 0; top: 5px; width: 6px; height: 4px; background: #333; border-radius: 2px; }
+.pen .cap { position: absolute; right: 0; top: 0; width: 120px; height: 26px; border-radius: 6px 13px 13px 6px; background: linear-gradient(180deg,#3456c4,#1d3a8a); }
+.pen .clip { position: absolute; right: 18px; top: -6px; width: 92px; height: 8px; border-radius: 4px; background: linear-gradient(180deg,#2c4bb1,#15296a); }
+.pen .ink { position: absolute; left: 60px; top: 9px; width: 300px; height: 4px; border-radius: 3px; background: rgba(29,58,138,.55); }
+
+/* the twist stamp */
+.stamp { position: absolute; z-index: 12; width: 300px; height: 300px; border-radius: 50%; background: var(--gold);
+  border: 4px solid var(--ink); box-shadow: 8px 9px 0 var(--ink); transform: rotate(-8deg);
+  display: flex; align-items: center; justify-content: center; text-align: center; }
+.stamp::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 2px dashed var(--ink); }
+.stamp p { font-weight: 800; font-size: 38px; line-height: 1.04; letter-spacing: -1.2px; }
+.stamp p small { display: block; font-size: 19px; letter-spacing: -.2px; line-height: 1.25; margin-top: 10px; font-weight: 700; }
+
+/* footer band */
+.band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--green); color: var(--cream);
+  display: flex; align-items: center; justify-content: space-between; }
+.band .say { font-weight: 600; line-height: 1.32; }
+.band .say b { color: var(--gold); font-weight: 800; }
+.band img { display: block; }
+.band .cta { font-weight: 800; color: var(--gold); letter-spacing: -.2px; margin-top: 6px; }
+
+/* margin scrawl on the table */
+.table-note { position: absolute; z-index: 9; font-family: 'Ink Free', cursive; color: var(--cream); }
+</style>
+</head>
+<body>
+<div id="canvas">
+
+  <div class="head">
+    <div class="kicker">After the discharge</div>
+    <div class="h1">The doctor wrote 2&nbsp;words.<br><span class="hl">The family has 47&nbsp;questions.</span></div>
+  </div>
+
+  <div class="scene">
+    <div class="ring" style="left:470px; top:-40px;"></div>
+
+    <div class="strip" style="left:640px; top:-6px;">
+      <div class="pill gone"></div><div class="pill gone"></div><div class="pill gone"></div><div class="pill"></div><div class="pill"></div>
+      <div class="pill gone"></div><div class="pill gone"></div><div class="pill"></div><div class="pill"></div><div class="pill"></div>
+    </div>
+
+    <div class="rx">
+      <div class="lh">
+        <div class="cross"></div>
+        <div class="clinic"><b>OPD Prescription</b><span>General Medicine &middot; Consultation</span><small>Timings 10 AM to 1 PM, 5 to 8 PM &middot; Sunday closed</small></div>
+      </div>
+      <div class="fields">
+        <div>Name <span class="hand biro v" data-j style="font-size:22px;">Ramesh K.</span></div>
+        <div>Age/Sex <span class="hand biro v" data-j style="font-size:22px; left:78px;">54 / M</span></div>
+        <div>Date <span class="hand biro v" data-j style="font-size:22px;">9/12</span></div>
+        <div>Wt <span class="hand biro v" data-j style="font-size:22px; left:40px;">61 kg</span></div>
+      </div>
+      <div class="bigrx">R<span style="font-size:40px; margin-left:-4px;">x</span></div>
+
+      <!-- the doctor's lines: deliberately the kind of hand nobody can read -->
+      <div class="hand biro" data-j="3" style="left:120px; top:238px; font-size:25px; transform:rotate(-2deg) scaleX(.8); transform-origin:left;">Dx - Ent. fever ? wk 2</div>
+      <div class="hand biro" data-j="3" style="left:120px; top:300px; font-size:24px; transform:rotate(-1deg) scaleX(.74); transform-origin:left;">1) T. Cefxm 200 &nbsp; 1 - 0 - 1 &nbsp; x 14d</div>
+      <div class="hand biro" data-j="3" style="left:120px; top:350px; font-size:24px; transform:rotate(-2.5deg) scaleX(.74); transform-origin:left;">2) T. PCM 650 &nbsp; sos &nbsp; (fvr &gt; 100)</div>
+      <div class="hand biro" data-j="3" style="left:120px; top:400px; font-size:24px; transform:rotate(-1.2deg) scaleX(.74); transform-origin:left;">3) ORS &nbsp; 1 pkt / L &nbsp; &nbsp; frqt sips</div>
+      <div class="hand biro" data-j="3" style="left:120px; top:450px; font-size:24px; transform:rotate(-2deg) scaleX(.74); transform-origin:left;">4) Cap. Prbtc &nbsp; 0 - 0 - 1 &nbsp; x 5d</div>
+
+      <!-- the two words, the only clear line on the page -->
+      <div class="hand biro" data-j="1.5" style="left:96px; top:556px; font-size:40px; transform:rotate(-3deg); transform-origin:left;">Adv: <span style="font-size:46px;">Light diet.</span></div>
+      <svg style="position:absolute; left:178px; top:522px; overflow:visible; transform:scaleX(1.13); transform-origin:left;" width="300" height="120" viewBox="0 0 300 120">
+        <path d="M 22 64 C 18 22, 120 6, 214 14 C 290 22, 300 70, 248 94 C 190 118, 60 112, 26 86 C 6 70, 30 40, 70 30" fill="none" stroke="#d3312a" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        <path d="M 30 70 C 30 34, 130 16, 220 22 C 280 30, 290 72, 240 90" fill="none" stroke="#d3312a" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      <div class="hand biro" data-j="3" style="left:120px; top:640px; font-size:22px; transform:rotate(-1.5deg) scaleX(.76); transform-origin:left;">Review after 7 days / SOS</div>
+      <div class="hand biro" data-j="2" style="left:390px; top:690px; font-size:38px; transform:rotate(-8deg) scaleX(.7); transform-origin:left;">Drmhw sd/-</div>
+
+      <div class="foot"><span>Not valid for medico-legal purposes</span><span>Next visit with this paper</span></div>
+    </div>
+
+    <!-- red arrow from the circle to the family's note -->
+    <svg style="position:absolute; left:500px; top:470px; overflow:visible; z-index:6;" width="140" height="160" viewBox="0 0 140 160">
+      <path d="M 4 112 C 50 128, 96 104, 124 44" fill="none" stroke="#d3312a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 104 54 L 125 42 L 132 68" fill="none" stroke="#d3312a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="note" style="left:600px; top:180px;">
+      <div class="hand pencil" data-j="2" style="left:26px; top:22px; font-size:40px; font-weight:700;">light diet = ??</div>
+      <svg style="position:absolute; left:24px; top:78px;" width="250" height="14" viewBox="0 0 250 14"><path d="M 2 8 C 60 2, 150 12, 246 5" fill="none" stroke="#3b3a3a" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="hand pencil" data-j="2" style="left:28px; top:104px; font-size:27px;">- curd ok? night also??</div>
+      <div class="hand pencil" data-j="2" style="left:28px; top:146px; font-size:27px;">- idli yes. chutney NO?</div>
+      <div class="hand pencil" data-j="2" style="left:28px; top:188px; font-size:27px;">- banana = cold??</div>
+      <div class="hand pencil" data-j="2" style="left:28px; top:230px; font-size:27px;">- Ajji: rasam. Chikkamma: NO.</div>
+      <div class="hand pencil" data-j="2" style="left:28px; top:272px; font-size:27px;">- how many days??</div>
+      <div class="hand pencil" data-j="2" style="left:28px; top:314px; font-size:27px;">- ASK DOCTOR <span style="font-size:21px;">(forgot again)</span></div>
+      <div class="hand pencil" data-j="2" style="left:120px; top:356px; font-size:24px; opacity:.85;">+ 41 more questions</div>
+    </div>
+    <div class="tape" style="left:710px; top:160px; transform:rotate(-3deg);"></div>
+
+    <div class="pen" id="pen" style="left:540px; top:720px;"><div class="tip"></div><div class="body"><div class="ink"></div></div><div class="cap"></div><div class="clip"></div></div>
+  </div>
+
+  <div class="stamp"><p>We cook<br>the answer.<small>Twice a day,<br>8 AM &amp; 7 PM.</small></p></div>
+
+  <div class="band">
+    <div>
+      <div class="say">Send us the prescription. A Registered Dietitian turns it into<br>a 7-day home-cooked menu. <b>Zero oil. Zero guesswork.</b></div>
+      <div class="cta">WhatsApp the prescription &middot; docdabba.in</div>
+    </div>
+    <img src="logo-rev.svg" alt="DocDabba">
+  </div>
+
+  <svg class="grain" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="11"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .5"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+</div>
+
+<script>
+// ---------------------------------------------------------------- formats
+const F = new URLSearchParams(location.search).get('f') || 'post';
+const LAYOUT = {
+  //        canvas        head: x, y, size, width       scene: x, y, scale   stamp: x, y, scale, mode   band: h, pad, fontsize, logo   pen
+  post:   { w:1080, h:1350, head:[64, 58, 61, 980],   scene:[44, 290, .99],  stamp:[742, 1, .86, 'bottom'], band:[180, 56, 21, 210], pen:false },
+  story:  { w:1080, h:1920, head:[64, 150, 86, 960],  scene:[40, 680, 1.0],  stamp:[60, 1400, .9],          band:[250, 60, 23, 240], pen:true },
+  square: { w:1080, h:1080, head:[56, 46, 55, 990],   scene:[170, 250, .70], stamp:[30, 700, .66],          band:[150, 48, 18, 180], pen:true },
+  wide:   { w:1600, h:900,  head:[64, 70, 66, 600],   scene:[700, 40, .79],  stamp:[380, 440, .78],         band:[132, 64, 19, 200], pen:true },
+}[F];
+
+const $ = s => document.querySelector(s);
+const c = $('#canvas'); c.style.width = LAYOUT.w + 'px'; c.style.height = LAYOUT.h + 'px';
+const [hx, hy, hs, hw] = LAYOUT.head; Object.assign($('.head').style, { left: hx + 'px', top: hy + 'px', width: hw + 'px' }); $('.h1').style.fontSize = hs + 'px';
+const [sx, sy, ss] = LAYOUT.scene; Object.assign($('.scene').style, { left: sx + 'px', top: sy + 'px', transform: `scale(${ss})` });
+const [bh, bp, bf, bl] = LAYOUT.band; const band = $('.band');
+Object.assign(band.style, { height: bh + 'px', padding: `0 ${bp}px` }); band.querySelector('.say').style.fontSize = bf + 'px';
+band.querySelector('.cta').style.fontSize = (bf + 1) + 'px'; band.querySelector('img').style.width = bl + 'px';
+const [tx, ty, ts, mode] = LAYOUT.stamp; const st = $('.stamp');
+st.style.left = tx + 'px'; st.style.top = ty + 'px'; st.style.transform = `rotate(-8deg) scale(${ts})`;
+if (mode === 'bottom') { st.style.top = 'auto'; st.style.bottom = (bh - 80) + 'px'; }
+if (!LAYOUT.pen) $('#pen').style.display = 'none';
+
+// ---------------------------------------------------------------- handwriting jitter (seeded, so renders repeat)
+let seed = 20261210;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+function jitter(el, amt) {
+  const walk = n => {
+    [...n.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const letter of ch.textContent) {
+          if (letter === ' ' || letter === ' ') { frag.append(letter); continue; }
+          const i = document.createElement('i'); i.textContent = letter;
+          i.style.transform = `translateY(${(rnd() - .5) * amt}px) rotate(${(rnd() - .5) * amt * 1.6}deg) scale(${1 + (rnd() - .5) * amt * .03})`;
+          i.style.opacity = (0.82 + rnd() * .18).toFixed(2);
+          frag.append(i);
+        }
+        ch.replaceWith(frag);
+      } else if (ch.nodeType === 1 && ch.tagName !== 'svg') walk(ch);
+    });
+  };
+  walk(el);
+}
+document.querySelectorAll('[data-j]').forEach(el => jitter(el, parseFloat(el.dataset.j || '2')));
+document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body>
+</html>
