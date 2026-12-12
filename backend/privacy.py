@@ -16,12 +16,12 @@ from sqlalchemy.orm import Session
 import fulfilment
 import settings
 from database import (
-    IS_SQLITE, Billing, Cancellation, Choice, DataRequest, Delivery, Erasure, Order, OrderOptions, Skip, TastingBox, engine, utcnow,
+    IS_SQLITE, Billing, Cancellation, Choice, CookingHelp, DataRequest, DayAddress, Delivery, Erasure, Extra, FamilyRecipe, Message, Order, OrderOptions, Skip, TasteItems, TasteOrder, TastingBox, engine, utcnow,
 )
 from dates import today_ist
 
 log = logging.getLogger("docdabba.privacy")
-OWNED = (Billing, Skip, Cancellation, Delivery, Choice, OrderOptions, DataRequest)
+OWNED = (Billing, Skip, Cancellation, Delivery, Choice, OrderOptions, DataRequest, Message, Extra, DayAddress)
 
 
 def why_not_yet(x: fulfilment.Extras) -> Optional[str]:
@@ -91,6 +91,13 @@ def apply_retention(db: Session) -> int:
             erase(db, x, "automatic", "kept long enough")
             count += 1
     db.execute(delete(TastingBox).where(TastingBox.created_at < utcnow() - dt.timedelta(days=settings.ENQUIRY_RETENTION_DAYS)))
+    old_taste = select(TasteOrder.id).where(TasteOrder.date < cutoff)
+    db.execute(delete(Message).where(Message.taste_id.in_(old_taste)))
+    db.execute(delete(TasteItems).where(TasteItems.taste_id.in_(old_taste)))
+    db.execute(delete(TasteOrder).where(TasteOrder.date < cutoff))
+    db.execute(delete(Message).where(Message.created_at < oldest, Message.state != "PENDING"))
+    db.execute(delete(CookingHelp).where(CookingHelp.created_at < oldest))
+    db.execute(delete(FamilyRecipe).where(FamilyRecipe.created_at < oldest, FamilyRecipe.state != "APPROVED"))
     db.commit()
     return count
 

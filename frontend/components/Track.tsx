@@ -1,10 +1,12 @@
 "use client";
 
 import { AlertTriangle, Check, CircleX, LoaderCircle, LogOut, Phone, Printer } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { recipeId } from "@/lib/catalogue";
 import { WHATSAPP_NUMBER } from "@/lib/site";
-import { stageName, type MenuDay, type MenuDish, type OrderState, type ServiceDay, type TrackOrder } from "@/lib/types";
+import { stageName, type TasteStatus, type MenuDay, type MenuDish, type OrderState, type ServiceDay, type TrackOrder } from "@/lib/types";
 
 const TRACK_KEY = "docdabba-track";
 const TOKEN_KEY = "docdabba-track-token";
@@ -33,6 +35,7 @@ export function Track() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ reference: "", phone: "" });
+  const [tasteBox, setTasteBox] = useState<TasteStatus | null>(null);
 
   const leave = useCallback((message = "") => {
     try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TRACK_KEY); } catch { /* nothing saved */ }
@@ -45,7 +48,12 @@ export function Track() {
     setBusy(true);
     setError("");
     try {
-      const r = await api<{ token: string; order: TrackOrder }>("/api/v1/track", { method: "POST", body: JSON.stringify({ reference, phone }) });
+      const r = await api<{ token: string | null; order: TrackOrder | null; taste: TasteStatus | null }>("/api/v1/track", { method: "POST", body: JSON.stringify({ reference, phone }) });
+      if (r.taste) {
+        setTasteBox(r.taste); // shown as it is; nothing is kept in the browser
+        return;
+      }
+      if (!r.token || !r.order) throw new ApiError("Something went wrong.", 500);
       try { sessionStorage.setItem(TOKEN_KEY, r.token); sessionStorage.removeItem(TRACK_KEY); } catch { /* keep it in memory only */ }
       setToken(r.token);
       setOrder(r.order);
@@ -101,15 +109,41 @@ export function Track() {
 
   if (!ready) return <div role="status" className="grid place-items-center py-28"><LoaderCircle size={36} className="animate-spin text-sage" aria-label="Loading" /></div>;
 
+  if (tasteBox)
+    return <TasteView box={tasteBox} phone={form.phone} onChange={setTasteBox} onClose={() => { setTasteBox(null); setForm({ reference: "", phone: "" }); }} />;
+
   if (!order)
     return (
-      <form className="mx-auto max-w-md space-y-5 border border-ink bg-white p-6 sm:p-8" onSubmit={(e) => { e.preventDefault(); void signIn(form.reference, form.phone); }}>
-        <h1 className="text-2xl font-bold">Track your order</h1>
-        {error && (error.startsWith("Your record") ? <p role="status" className="border border-sage p-3.5">{error}</p> : <Alert>{error}</Alert>)}
-        <label className="block"><span className="label">Booking reference</span><input className="field uppercase" required maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="DD-ABC234" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} /></label>
-        <label className="block"><span className="label">Mobile number used to book</span><input className="field" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
-        <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? "Looking..." : "See my order"}</button>
-      </form>
+      <div className="glow grain relative overflow-hidden rounded-[2rem] p-5 sm:rounded-[2.5rem] sm:p-10 lg:p-14">
+        <div className="relative grid items-center gap-10 lg:grid-cols-2">
+          <div className="rise">
+            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">Where is my <span className="serif-i text-terra">dabba?</span></h1>
+            <p className="mt-4 text-lg text-mute">Your reference is in our WhatsApp message.</p>
+            <form className="glass mt-8 max-w-md space-y-4 rounded-[1.75rem] p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); void signIn(form.reference, form.phone); }}>
+              {error && (error.startsWith("Your record") ? <p role="status" className="rounded-xl border border-sage p-3.5">{error}</p> : <Alert>{error}</Alert>)}
+              <label className="block"><span className="label">Booking reference</span><input className="field uppercase" required maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="DD-ABC234" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} /></label>
+              <label className="block"><span className="label">Mobile number</span><input className="field" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+              <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? "Looking..." : "Track"}</button>
+            </form>
+          </div>
+          <div className="relative mx-auto w-full max-w-md max-lg:hidden" role="img" aria-label="Example of an order on its way">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl">
+              <Image src="/images/carrier-walk.jpg" alt="" fill sizes="28rem" className="object-cover" />
+            </div>
+            <div className="glass float absolute -bottom-6 -left-8 w-60 rounded-2xl p-4">
+              <p className="text-xs font-semibold tracking-wide text-mute uppercase">Example</p>
+              <ol className="mt-2 space-y-2 text-sm">
+                {([["Paid", true], ["Amma is cooking", true], ["On the 8 AM ride", false]] as const).map(([t, done]) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <span className={`grid size-5 place-items-center rounded-full ${done ? "bg-sage text-white" : "border-2 border-terra"}`}>{done ? <Check size={12} strokeWidth={3} aria-hidden /> : <span className="size-1.5 animate-ping rounded-full bg-terra" />}</span>
+                    <span className={done ? "" : "font-semibold text-terra"}>{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
     );
 
   const reached = STEPS.findIndex(([, s]) => s.includes(order.state));
@@ -127,7 +161,7 @@ export function Track() {
       {error && <Alert>{error}</Alert>}
 
       {order.state !== "CANCELLED" && (
-        <ol aria-label="Progress" className="no-print grid grid-cols-4 border border-ink bg-white text-center text-[0.8125rem] sm:text-base">
+        <ol aria-label="Progress" className="no-print grid grid-cols-4 overflow-hidden rounded-2xl border border-line bg-white text-center text-[0.8125rem] sm:text-base">
           {STEPS.map(([label], i) => (
             <li key={label} aria-current={i === reached ? "step" : undefined} className={`border-l border-ink px-1 py-3 font-semibold first:border-l-0 ${i < reached || order.state === "DONE" ? "bg-sage text-white" : i === reached ? "bg-ink text-cream" : "text-mute"}`}>
               {(i < reached || order.state === "DONE") && <Check size={15} className="mr-1 inline" aria-hidden />}{label}
@@ -142,7 +176,7 @@ export function Track() {
         <p className="border-y border-line py-3"><span className="text-mute">{order.plan_name}, 7 days: </span><strong>{rupees(order.amount)}</strong>{order.paid && <span className="font-semibold text-sage"> paid</span>}</p>
       )}
 
-      {order.days.length > 0 ? <Calendar order={order} busy={busy} act={act} /> : order.menu.length > 0 && <Menu order={order} busy={busy} act={act} />}
+      {order.menu.length > 0 && <DayPlanner key={order.state} order={order} busy={busy} act={act} />}
 
       {order.stickers.length > 0 && (
         <section><h2 className="text-lg font-bold">With your medicines</h2><ul className="mt-2 space-y-1.5">{order.stickers.map((t) => <li key={t} className="flex gap-2.5"><AlertTriangle size={19} className="mt-0.5 shrink-0 text-terra" aria-hidden /> {t}</li>)}</ul></section>
@@ -169,7 +203,7 @@ function Alert({ children }: { children: React.ReactNode }) {
 function Pay({ order, busy, onClaim }: { order: TrackOrder; busy: boolean; onClaim: (utr: string) => Promise<boolean> }) {
   const [utr, setUtr] = useState("");
   return (
-    <section aria-label="Payment" className="border border-ink bg-white p-5 sm:p-7">
+    <section aria-label="Payment" className="card shadow-sm p-5 sm:p-7">
       <p className="text-mute">{order.plan_name}, 7 days, two boxes a day</p>
       {order.amount ? <p className="text-4xl font-extrabold tracking-tight">{rupees(order.amount)}</p> : <p className="text-2xl font-bold">Our team will tell you the price</p>}
       {order.payment_note && <div className="mt-4"><Alert>About your last payment: {order.payment_note}</Alert></div>}
@@ -196,64 +230,173 @@ function Pay({ order, busy, onClaim }: { order: TrackOrder; busy: boolean; onCla
   );
 }
 
-function Mark({ label, state }: { label: string; state: ServiceDay["morning_state"] }) {
-  if (state === "DELIVERED") return <span className="flex items-center gap-1 font-semibold text-sage"><Check size={16} aria-hidden /> {label} delivered</span>;
-  if (state === "MISSED") return <span className="flex items-center gap-1 font-semibold text-terra"><CircleX size={16} aria-hidden /> {label} not delivered</span>;
-  return <span className="text-mute">{label}</span>;
-}
 
 type Act = (p: string, b?: object) => Promise<boolean>;
+type Box = "morning" | "evening";
+const BOX_TIME: Record<Box, string> = { morning: "8:00 AM", evening: "7:00 PM" };
+const before = (iso: string) => {
+  const d = new Date(`${iso}T00:00`);
+  d.setDate(d.getDate() - 1);
+  return d.toLocaleDateString("en-IN", { weekday: "long" });
+};
 
-function Dish({ dish, day, box, position, busy, act }: { dish: MenuDish; day: number; box: "morning" | "evening"; position: number; busy: boolean; act: Act }) {
-  const notes = [dish.contains?.length ? `Contains ${dish.contains.join(", ")}` : "", dish.original ? `instead of ${dish.original}` : ""].filter(Boolean).join(", ");
+function Chips({ list }: { list: string[] | null }) {
+  if (!list?.length) return null;
+  return <span className="mt-1 flex flex-wrap gap-1.5">{list.map((a) => <span key={a} className="border border-line px-1.5 text-xs text-mute">{a === "wheat or gluten" ? "wheat" : a}</span>)}</span>;
+}
+
+function DishRow({ dish, day, box, position, busy, act }: { dish: MenuDish; day: number; box: Box; position: number; busy: boolean; act: Act }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState<string | null>(null); // shown at once, before the server answers
+  const others = dish.options.filter((o) => o !== dish.name);
   return (
-    <li>
-      {dish.options.length > 1 ? (
-        <select
-          aria-label={`Day ${day}, ${box === "morning" ? "8 AM" : "7 PM"}: change ${dish.name}`} disabled={busy} value={dish.name}
-          onChange={(e) => void act("choose", { day, box, position, dish: e.target.value })}
-          className="no-print min-h-11 w-full border border-[#8d8677] bg-white px-2.5 py-2 font-medium"
-        >
-          {dish.options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
-      ) : null}
-      <span className={dish.options.length > 1 ? "hidden print:inline" : ""}>{dish.name}</span>
-      {notes && <span className="block text-sm text-mute">{notes}</span>}
+    <li className="py-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <span className={dish.removed ? "text-mute line-through" : "font-medium"}>{dish.name}</span>
+          {dish.removed && <span className="block text-sm text-mute">Left out today</span>}
+          {dish.original && <span className="block text-sm text-sage">Your choice, instead of {dish.original}</span>}
+          {!dish.removed && <Chips list={dish.contains} />}
+          {!dish.removed && recipeId(dish.name) && <a href={`/recipes?dish=${recipeId(dish.name)}`} target="_blank" rel="noopener" className="no-print mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-sage underline underline-offset-4">How to cook<span className="sr-only"> {dish.name}</span></a>}
+        </div>
+        <div className="no-print flex flex-wrap gap-1">
+          {others.length > 0 && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 rounded-full border border-ink bg-white px-4 text-sm font-semibold hover:bg-sand">Change<span className="sr-only"> {dish.name}</span></button>}
+          {dish.removable && <button type="button" disabled={busy} onClick={() => void act("choose", { day, box, position, dish: "" })} className="min-h-11 px-3 text-sm font-semibold text-mute underline underline-offset-4">Remove<span className="sr-only"> {dish.name}</span></button>}
+          {dish.restorable && <button type="button" disabled={busy} onClick={() => void act("choose", { day, box, position, dish: dish.name })} className="min-h-11 rounded-full border border-ink bg-white px-4 text-sm font-semibold">Bring back<span className="sr-only"> {dish.name}</span></button>}
+        </div>
+      </div>
+      {open && (
+        <fieldset className="no-print mt-2 border border-line bg-sand p-3">
+          <legend className="sr-only">Choose instead of {dish.name}</legend>
+          <p className="mb-1 text-sm text-mute">Safe for you. Pick one:</p>
+          {dish.options.map((o) => (
+            <label key={o} className="flex min-h-11 items-center gap-3">
+              <input type="radio" name={`d${day}${box}${position}`} className="size-5 accent-sage" checked={o === (pending ?? dish.name)} disabled={busy}
+                onChange={() => { setPending(o); void act("choose", { day, box, position, dish: o }).then((ok) => { setPending(null); if (ok) setOpen(false); }); }} />
+              {o}
+            </label>
+          ))}
+        </fieldset>
+      )}
     </li>
   );
 }
 
-function Boxes({ row, states, busy, act }: { row: MenuDay; states?: ServiceDay; busy: boolean; act: Act }) {
+function BoxCard({ row, box, state, busy, act }: { row: MenuDay; box: Box; state: ServiceDay["morning_state"]; busy: boolean; act: Act }) {
+  const [adding, setAdding] = useState(false);
+  const mine = row.extras.filter((e) => e.box === box);
+  const offers = row.extra_offers.filter((o) => !mine.some((e) => e.kind === o.kind));
   return (
-    <dl className="mt-3 grid gap-4 sm:grid-cols-2">
-      {(["morning", "evening"] as const).map((b) => (
-        <div key={b}>
-          <dt><Mark label={b === "morning" ? "8 AM" : "7 PM"} state={states ? states[`${b}_state`] : null} /></dt>
-          <dd><ul className="mt-1 space-y-2">{row[b].map((dish, i) => <Dish key={i} dish={dish} day={row.day} box={b} position={i} busy={busy} act={act} />)}</ul></dd>
+    <section className="card shadow-sm p-4 sm:p-5">
+      <h3 className="flex items-center justify-between gap-2 font-bold"><span>{BOX_TIME[box]} box</span>
+        {state === "DELIVERED" && <span className="flex items-center gap-1 text-sage"><Check size={16} aria-hidden /> Delivered</span>}
+        {state === "MISSED" && <span className="flex items-center gap-1 text-terra"><CircleX size={16} aria-hidden /> Not delivered</span>}
+      </h3>
+      <ul className="divide-y divide-line">
+        {row[box].map((dish, i) => <DishRow key={i} dish={dish} day={row.day} box={box} position={i} busy={busy} act={act} />)}
+        {mine.map((e) => (
+          <li key={e.kind} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <span><span className="font-medium">+ {e.item}</span><span className="block text-sm text-mute">Extra, {rupees(e.price)} paid at the door</span></span>
+            {!row.locked && <button type="button" disabled={busy} onClick={() => void act("extra", { day: row.day, box, kind: e.kind, add: false })} className="no-print min-h-11 px-3 text-sm font-semibold text-mute underline underline-offset-4">Remove<span className="sr-only"> {e.item}</span></button>}
+          </li>
+        ))}
+      </ul>
+      {offers.length > 0 && (adding ? (
+        <div className="no-print mt-2 border border-line bg-sand p-3">
+          <p className="mb-1 text-sm text-mute">Paid at the door. Only what is safe for you is listed.</p>
+          <ul>
+            {offers.map((o) => (
+              <li key={o.kind} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                <span>{o.label} <strong>{rupees(o.price)}</strong></span>
+                <button type="button" disabled={busy} onClick={() => void act("extra", { day: row.day, box, kind: o.kind, add: true }).then((ok) => ok && setAdding(false))} className="btn btn-line min-h-11! px-3! bg-white">Add<span className="sr-only"> {o.label}</span></button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setAdding(false)} className="mt-1 min-h-11 text-sm font-semibold">Close</button>
         </div>
-      ))}
-    </dl>
+      ) : <button type="button" onClick={() => setAdding(true)} className="no-print mt-2 min-h-11 font-semibold text-sage underline underline-offset-4">+ Add an extra<span className="sr-only"> to the {BOX_TIME[box]} box</span></button>)}
+    </section>
   );
 }
 
-function ChoiceNote({ order }: { order: TrackOrder }) {
-  if (!order.can_choose) return order.state === "DONE" || order.state === "CANCELLED" ? null : <p className="mt-1 text-mute">Your dietitian has fixed this menu for you. Message us if a dish does not suit you.</p>;
-  return <p className="mt-1 text-mute">Change up to two dishes a day. Only dishes that are safe for your illness, medicines and allergies are listed. Changes close at 8 PM the evening before.</p>;
+function Address({ row, busy, act }: { row: MenuDay; busy: boolean; act: Act }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(row.address ?? "");
+  if (!row.date) return null;
+  return (
+    <div className="no-print border border-line bg-white p-4">
+      <p>{row.address ? <>Delivering this day to <strong>{row.address}</strong></> : "Delivering to your home address."}</p>
+      {!row.locked && (open ? (
+        <form className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); void act("address", { date: row.date, address: text }).then((ok) => ok && setOpen(false)); }}>
+          <label className="block"><span className="label">Address for {nice(row.date, true)} only</span><textarea className="field" rows={2} required minLength={8} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <div className="flex flex-wrap gap-2"><button type="submit" disabled={busy} className="btn btn-primary min-h-11!">Save</button><button type="button" onClick={() => setOpen(false)} className="btn btn-line min-h-11!">Cancel</button></div>
+        </form>
+      ) : (
+        <div className="mt-1 flex flex-wrap gap-x-4">
+          <button type="button" onClick={() => setOpen(true)} className="min-h-11 font-semibold underline underline-offset-4">{row.address ? "Change" : "Deliver somewhere else this day"}</button>
+          {row.address && <button type="button" disabled={busy} onClick={() => void act("address", { date: row.date, address: null })} className="min-h-11 font-semibold underline underline-offset-4">Use home address</button>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
-function Menu({ order, busy, act }: { order: TrackOrder; busy: boolean; act: Act }) {
+/** The plan one day at a time: pick a day, then change, remove or add to each box. */
+function DayPlanner({ order, busy, act }: { order: TrackOrder; busy: boolean; act: Act }) {
+  const paid = order.days.length > 0;
+  const stops = paid
+    ? order.days.map((r) => ({ key: r.date, day: r.day, date: r.date as string | null, skipped: r.skipped, locked: r.locked, service: r as ServiceDay | undefined }))
+    : order.menu.map((m) => ({ key: String(m.day), day: m.day as number | null, date: null as string | null, skipped: false, locked: m.locked, service: undefined as ServiceDay | undefined }));
+  const first = Math.max(0, stops.findIndex((s) => !s.locked && !s.skipped));
+  const [picked, setPicked] = useState(first);
+  const stop = stops[Math.min(picked, stops.length - 1)]!;
+  const row = order.menu.find((m) => m.day === stop.day);
+  const running = order.state === "SCHEDULED" || order.state === "ACTIVE";
+  const done = (s: (typeof stops)[number]) => s.service?.morning_state === "DELIVERED" && s.service?.evening_state === "DELIVERED";
+
   return (
-    <section>
-      <h2 className="text-xl font-bold">Your 7-day menu</h2>
-      <ChoiceNote order={order} />
-      <ol className="mt-4 border border-ink bg-white">
-        {order.menu.map((r) => (
-          <li key={r.day} className="border-t border-line p-4 first:border-t-0 sm:p-5">
-            <p className="font-bold">Day {r.day} <span className="font-normal text-mute">{stageName(r.stage, r.stage_label)}</span></p>
-            <Boxes row={r} busy={busy} act={act} />
-          </li>
+    <section aria-label="Your plan">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">{paid ? "Your days" : "Your 7-day menu"}</h2>
+        <button type="button" onClick={() => window.print()} className="no-print flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><Printer size={17} aria-hidden /> Print</button>
+      </div>
+      <nav aria-label="Days" className="no-print mt-3 flex gap-2 overflow-x-auto pb-1">
+        {stops.map((s, i) => (
+          <button key={s.key} type="button" aria-current={i === picked ? "true" : undefined} onClick={() => setPicked(i)}
+            className={`min-h-16 min-w-[4.5rem] shrink-0 border px-2 py-1.5 text-center ${i === picked ? "border-ink bg-ink text-cream" : s.skipped ? "border-dashed border-[#8d8677] bg-sand" : "border-[#8d8677] bg-white hover:border-ink"}`}>
+            <span className="block text-xs">{s.date ? new Date(`${s.date}T00:00`).toLocaleDateString("en-IN", { weekday: "short" }) : "Day"}</span>
+            <span className="block text-lg font-bold">{s.date ? new Date(`${s.date}T00:00`).getDate() : s.day}</span>
+            <span className="block text-[0.7rem]">{s.skipped ? "Skipped" : done(s) ? "Delivered" : s.locked ? "Locked" : s.date ? `Day ${s.day}` : ""}</span>
+          </button>
         ))}
-      </ol>
+      </nav>
+
+      <div className="mt-4 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-lg font-bold">{stop.date ? nice(stop.date, true) : `Day ${stop.day}`}{row && <span className="font-normal text-mute">, {stageName(row.stage, row.stage_label)}</span>}</p>
+            <p className="text-sm text-mute">
+              {stop.locked ? "Locked: this day is already being cooked." : stop.date ? `You can change this day until 8 PM on ${before(stop.date)}.` : "You can change dishes now. Days get dates when your payment is confirmed."}
+            </p>
+          </div>
+          {running && !stop.locked && stop.date && (stop.skipped || order.skips_left > 0) && (
+            <button type="button" disabled={busy} onClick={() => void act(stop.skipped ? "resume" : "skip", { date: stop.date })} className="no-print btn btn-line min-h-11! bg-white">
+              {stop.skipped ? "Bring this day back" : "Skip this day"}
+            </button>
+          )}
+        </div>
+        {stop.skipped ? <p className="border border-dashed border-[#8d8677] bg-sand p-5">This day is skipped. Its meals move to the end of your plan, so you still get all 7 days.</p> : row && (
+          <>
+            <div className="grid gap-4 md:grid-cols-2">
+              {(["morning", "evening"] as const).map((b) => <BoxCard key={b} row={row} box={b} state={stop.service ? stop.service[`${b}_state`] : null} busy={busy} act={act} />)}
+            </div>
+            <Address key={`${row.day}${row.address}`} row={row} busy={busy} act={act} />
+          </>
+        )}
+        <p className="text-sm text-mute">
+          {order.can_choose ? "Up to 2 dish changes a day. Only dishes that are safe for your illness, medicines and allergies are shown. Extras are paid at the door." : order.state === "DONE" || order.state === "CANCELLED" ? "" : "Your dietitian has fixed this menu. Message us if a dish does not suit you."}
+        </p>
+      </div>
     </section>
   );
 }
@@ -302,35 +445,6 @@ function YourData({ order, busy, act, token, onErased, onError }: { order: Track
   );
 }
 
-function Calendar({ order, busy, act }: { order: TrackOrder; busy: boolean; act: Act }) {
-  const changes = order.state === "SCHEDULED" || order.state === "ACTIVE";
-  return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Your days</h2>
-        <button type="button" onClick={() => window.print()} className="no-print flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><Printer size={17} aria-hidden /> Print</button>
-      </div>
-      {changes && <p className="mt-1 text-mute">Away for a day? Skip it before 8 PM the evening before. The plan continues after it, so you still get all seven days.</p>}
-      <ChoiceNote order={order} />
-      <ol className="mt-4 border border-ink bg-white">
-        {order.days.map((r) => (
-          <li key={r.date} className={`border-t border-line p-4 first:border-t-0 sm:p-5 ${r.skipped ? "bg-sand" : ""}`}>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <p className="font-bold">{nice(r.date)} {r.skipped ? <span className="font-normal text-mute">skipped</span> : <span className="font-normal text-mute">Day {r.day}{r.stage ? `, ${stageName(r.stage, r.stage_label)}` : ""}</span>}</p>
-              {changes && !r.locked && (r.skipped || order.skips_left > 0) && (
-                <button type="button" disabled={busy} onClick={() => void act(r.skipped ? "resume" : "skip", { date: r.date })} className="no-print min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50">
-                  {r.skipped ? "Bring back" : "Skip this day"}<span className="sr-only"> {nice(r.date, true)}</span>
-                </button>
-              )}
-            </div>
-            {!r.skipped && (() => { const m = order.menu.find((x) => x.day === r.day); return m && <Boxes row={m} states={r} busy={busy} act={act} />; })()}
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 function Cancelled({ order }: { order: TrackOrder }) {
   if (!order.paid) return <p className="border border-line bg-white p-5">Nothing was cooked and nothing is owed. If you have already paid, message us with your payment number and we will return it.</p>;
   return (
@@ -358,5 +472,60 @@ function Cancel({ order, busy, act }: { order: TrackOrder; busy: boolean; act: (
         <button type="button" disabled={busy} onClick={() => void act("cancel", { reason })} className="btn btn-primary">Yes, cancel it</button>
       </div>
     </section>
+  );
+}
+
+const TASTE_HEAD: Record<TasteStatus["state"], string> = {
+  NEW: "We will call you to confirm your taste box", CONFIRMED: "Your taste box is confirmed", DELIVERED: "Your taste box was delivered",
+  MISSED: "We could not deliver your taste box", CANCELLED: "This taste box is cancelled",
+};
+
+function TasteView({ box, phone, onChange, onClose }: { box: TasteStatus; phone: string; onChange: (b: TasteStatus) => void; onClose: () => void }) {
+  const what = box.reference.startsWith("IT-") ? "order" : "taste box";
+  const head = TASTE_HEAD[box.state].replace("taste box", what);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function cancel() {
+    setBusy(true);
+    setError("");
+    try {
+      onChange(await api<TasteStatus>("/api/v1/taste/cancel", { method: "POST", body: JSON.stringify({ reference: box.reference, phone }) }));
+      setAsking(false);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-mute">Hello {box.first_name}. {what === "order" ? "Order" : "Taste box"} <span className="font-semibold text-ink">{box.reference}</span></p>
+          <h1 className="mt-1 text-2xl font-bold sm:text-4xl">{head}</h1>
+        </div>
+        <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-2 px-2 font-semibold hover:bg-sand"><LogOut size={18} aria-hidden /> Close</button>
+      </header>
+      {error && <Alert>{error}</Alert>}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-line py-4 text-lg">
+        <dt className="text-mute">When</dt><dd>{nice(box.date, true)}, {box.slot === "morning" ? "8:00 AM" : "7:00 PM"}</dd>
+        <dt className="text-mute">Price</dt><dd>{box.price ? `${rupees(box.price)}, paid at the door` : "We tell you when we call"}</dd>
+      </dl>
+      <section>
+        <h2 className="text-lg font-bold">In the box</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{box.menu.map((d) => <li key={d.name}>{d.name}</li>)}</ul>
+      </section>
+      {box.can_cancel && (asking ? (
+        <section className="border border-terra bg-white p-5">
+          <p>Cancel this {what}? It cannot be undone.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => setAsking(false)} className="btn btn-line">Keep it</button>
+            <button type="button" disabled={busy} onClick={() => void cancel()} className="btn btn-primary">Yes, cancel it</button>
+          </div>
+        </section>
+      ) : <p className="border-t border-line pt-5"><button type="button" onClick={() => setAsking(true)} className="min-h-11 font-semibold underline underline-offset-4">Cancel this {what}</button></p>)}
+      <p className="text-mute">Liked it? <a href="/menu" className="font-semibold underline underline-offset-4">See the 7-day plans</a>.</p>
+    </div>
   );
 }

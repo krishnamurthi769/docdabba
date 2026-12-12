@@ -14,7 +14,7 @@ import privacy
 import rule_engine as rules
 import settings
 from conftest import make_extraction, med
-from database import Base, Cancellation, Choice, Erasure, Order, SessionLocal, TastingBox, engine, utcnow
+from database import Base, Cancellation, Choice, DayAddress, Erasure, Extra, Order, SessionLocal, TastingBox, engine, utcnow
 from dishes import BY_NAME, CATEGORY, CONTAINS, DISHES, PROTEIN_TAGS, STAPLES, allergen_tags, contains
 from protocols import PROTOCOLS
 from schemas import DayPlan
@@ -244,6 +244,10 @@ def fill(f, at):  # noqa: F811
     f.fam("request", {"kind": "copy"})
     at(1, 9)
     f.c.post("/api/v1/deliveries", json=dict(order_id=f.id, date=d(1), box="morning", state="DELIVERED", note=""), headers=f.auth)
+    with SessionLocal() as db:  # a paid extra and a one-day address, as a family would add them
+        db.add(Extra(order_id=f.id, day=6, box="evening", kind="caregiver_meal", item="Caregiver meal", price=90, by="family"))
+        db.add(DayAddress(order_id=f.id, date=dt.date.fromisoformat(d(6)), address="Ward 4, City Hospital", by="family"))
+        db.commit()
     return f
 
 
@@ -271,7 +275,7 @@ def test_erasing_removes_every_trace_but_the_money(flow, at):  # noqa: F811
         except FileNotFoundError:
             pass
     held.close()
-    for text in (b"Test Patient", b"9876543210", b"Station Road", b"Moved house"):
+    for text in (b"Test Patient", b"9876543210", b"Station Road", b"Moved house", b"Ward 4, City Hospital"):
         assert text not in raw, text
 
 

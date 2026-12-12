@@ -25,7 +25,7 @@ export function Footer() {
           DocDabba provides hygienic nutritional meal support aligned with your doctor&apos;s discharge instructions. We do not diagnose or prescribe medical treatment.
         </p>
         <nav aria-label="Footer" className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
-          {[["/menu", "Menu"], ["/track", "Track order"], ["/privacy", "Privacy"]].map(([href, label]) => <Link key={href} href={href!} className="inline-flex min-h-11 items-center underline underline-offset-4">{label}</Link>)}
+          {[["/menu", "Menu"], ["/recipes", "Recipes"], ["/taste", "Taste box"], ["/items", "Quick order"], ["/track", "Track order"], ["/privacy", "Privacy"]].map(([href, label]) => <Link key={href} href={href!} className="inline-flex min-h-11 items-center underline underline-offset-4">{label}</Link>)}
         </nav>
         <p className="mt-4 text-sm text-white/65">Photographs are illustrative. <Link href="/credits" className="underline underline-offset-4">Photo credits</Link></p>
       </div>

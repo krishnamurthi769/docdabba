@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import settings
 from choices import chosen_plan
-from database import Billing, Cancellation, Choice, Delivery, Order, OrderOptions, Skip, utcnow
+from database import Billing, Cancellation, Choice, DayAddress, Delivery, Extra, Order, OrderOptions, Skip, utcnow
 from dates import PLAN_DAYS, first_delivery_date, today_ist
 from protocols import PACKAGES
 
@@ -44,6 +44,8 @@ class Extras:
     deliveries: dict[tuple[dt.date, str], Delivery] = field(default_factory=dict)
     options: Optional[OrderOptions] = None
     choices: list[Choice] = field(default_factory=list)
+    extras: list[Extra] = field(default_factory=list)
+    addresses: list[DayAddress] = field(default_factory=list)
 
     @property
     def paid(self) -> bool:
@@ -67,6 +69,10 @@ def load(db: Session, orders: Iterable[Order]) -> dict[str, Extras]:
         out[row.order_id].options = row
     for row in db.scalars(select(Choice).where(Choice.order_id.in_(ids))):
         out[row.order_id].choices.append(row)
+    for row in db.scalars(select(Extra).where(Extra.order_id.in_(ids)).order_by(Extra.id)):
+        out[row.order_id].extras.append(row)
+    for row in db.scalars(select(DayAddress).where(DayAddress.order_id.in_(ids))):
+        out[row.order_id].addresses.append(row)
     return out
 
 
@@ -100,8 +106,25 @@ def dates_by_day(x: Extras) -> dict[int, dt.date]:
 
 
 def meals(x: Extras) -> list[dict]:
-    """What is really cooked: the approved plan with the family's safe choices."""
-    return chosen_plan(x.order, x.choices)
+    """What is really cooked: the approved plan with the family's safe choices and paid extras."""
+    plan = chosen_plan(x.order, x.choices)
+    for e in x.extras:
+        if e.day <= len(plan):
+            plan[e.day - 1][e.box].append(f"Extra: {e.item}")
+    return plan
+
+
+def address_on(x: Extras, day: dt.date) -> str:
+    return next((a.address for a in x.addresses if a.date == day), x.order.address)
+
+
+def to_collect(x: Extras, day_number: int) -> int:
+    """Rupees for extras on this plan day, paid at the door."""
+    return sum(e.price for e in x.extras if e.day == day_number)
+
+
+def can_add_caregiver(x: Extras) -> bool:
+    return x.cancellation is None and state(x) in ("PAY", "CHECKING", "SCHEDULED", "ACTIVE")
 
 
 def can_choose(x: Extras) -> bool:

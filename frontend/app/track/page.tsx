@@ -10,7 +10,7 @@ export default function TrackPage() {
   return (
     <ScannerProvider>
       <div className="no-print"><Navbar /></div>
-      <main className="wrap min-h-[70dvh] py-10 sm:py-16 print:py-0"><Track /></main>
+      <main className="wrap min-h-[70dvh] pt-6 pb-16 sm:pt-10 print:py-0"><Track /></main>
       <div className="no-print"><Footer /></div>
     </ScannerProvider>
   );

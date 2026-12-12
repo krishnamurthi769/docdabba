@@ -4,6 +4,7 @@ import { Check, CircleX, Phone, Printer } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { DeliverySheet, DeliveryStop } from "@/lib/types";
+import { TasteDesk } from "./TasteDesk";
 
 type Box = "morning" | "evening";
 const BOXES: [Box, string][] = [["morning", "8 AM"], ["evening", "7 PM"]];
@@ -57,12 +58,19 @@ export function Deliveries({ token, onError }: { token: string; onError: (e: unk
       <p className="mt-1 text-lg">{sheet.stops.length === 1 ? "1 stop" : `${sheet.stops.length} stops`}{sheet.stops.length > 0 && `. 8 AM: ${done("morning")} of ${sheet.stops.length} delivered. 7 PM: ${done("evening")} of ${sheet.stops.length} delivered.`}</p>
       {future && <p className="mt-2 text-mute">This is a future date. Boxes can be marked on the day.</p>}
       {error && <p role="alert" className="mt-4 border border-terra bg-white p-3.5">{error}</p>}
-      {sheet.stops.length === 0 ? <p className="mt-6 border border-line bg-white p-8 text-center text-mute">No deliveries on this date. Only paid orders appear here.</p> : (
+      {sheet.taste.length > 0 && (
+        <section className="mt-6">
+          <h3 className="text-xl font-bold">Taste boxes</h3>
+          <div className="mt-3"><TasteDesk token={token} onError={onError} rows={sheet.taste} /></div>
+        </section>
+      )}
+      {sheet.stops.length === 0 && sheet.taste.length === 0 ? <p className="mt-6 border border-line bg-white p-8 text-center text-mute">No deliveries on this date. Only paid orders appear here.</p> : (
         <ul className="mt-6 grid gap-4 lg:grid-cols-2">
           {sheet.stops.map((s) => (
             <li key={s.order_id} className="break-inside-avoid border border-ink bg-white p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-lg font-bold">{s.patient_name}</p><p className="font-semibold">{s.reference}, day {s.day}</p></div>
-              <p className="mt-1">{s.address}</p>
+              <p className="mt-1">{s.address_changed && <strong className="block text-terra">Different address today:</strong>}{s.address}</p>
+              {s.collect > 0 && <p className="mt-2 border-2 border-terra p-2 font-bold">Collect ₹{s.collect.toLocaleString("en-IN")} for extras: {s.extras.join("; ")}</p>}
               <p className="mt-1"><a href={`tel:${s.phone}`} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"><Phone size={17} aria-hidden /> {s.phone}</a></p>
               <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
                 {BOXES.map(([b, label]) => {

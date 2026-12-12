@@ -1,4 +1,4 @@
-// Photographs from Wikimedia Commons. All were cropped and resized. Keep this list in step with public/images.
+// Photographs from Wikimedia Commons and Pexels. All were cropped and resized. Keep this list in step with public/images.
 export const credits = [
   {
     "file": "hero-dabba.jpg",
@@ -103,5 +103,61 @@ export const credits = [
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Dal_Palak_Spinach_and_lentil_curry_(15914333462).jpg"
+  },
+  {
+      "file": "steam-pot.jpg",
+      "title": "Steam over pot on stove",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/steam-over-pot-on-stove-26246231/"
+  },
+  {
+      "file": "rice-porridge.jpg",
+      "title": "Homemade rice porridge in ceramic bowl",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/delicious-homemade-rice-porridge-in-ceramic-bowl-32835478/"
+  },
+  {
+      "file": "steel-dabba.jpg",
+      "title": "Old silver tiffin carrier",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/old-silver-camping-bot-16052430/"
+  },
+  {
+      "file": "carrier-walk.jpg",
+      "title": "Man holding stainless food container",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/man-holding-stainless-food-container-17736978/"
+  },
+  {
+      "file": "scooter-ride.jpg",
+      "title": "Delivery scooter on city street",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/speeding-delivery-scooter-with-parcels-on-city-street-39948199/"
+  },
+  {
+      "file": "thermometer.jpg",
+      "title": "Hand holding a thermometer",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/person-holding-white-and-blue-thermometer-at-38-4-5712673/"
+  },
+  {
+      "file": "empty-bowl.jpg",
+      "title": "Gray bowl",
+      "author": "Pexels contributor",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "source": "https://www.pexels.com/photo/shallow-focus-photography-of-gray-bowl-951334/"
   }
 ] as const;

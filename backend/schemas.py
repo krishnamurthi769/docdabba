@@ -6,7 +6,9 @@ import re
 from datetime import date
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, Field, field_validator
 
 DocumentType = Literal[
     "prescription", "discharge_summary", "lab_report", "imaging_report", "newborn_record", "other_medical", "not_medical",
@@ -241,6 +243,23 @@ class MenuDish(BaseModel):
     contains: Optional[list[str]]
     original: Optional[str]  # the approved dish, when the family chose another
     options: list[str]
+    removable: bool = False
+    removed: bool = False
+    restorable: bool = False
+
+
+class ExtraOut(BaseModel):
+    day: int
+    box: Literal["morning", "evening"]
+    kind: str
+    item: str
+    price: int
+
+
+class ExtraOffer(BaseModel):
+    kind: str
+    label: str
+    price: int
 
 
 class MenuDay(BaseModel):
@@ -251,6 +270,31 @@ class MenuDay(BaseModel):
     stage_label: str
     morning: list[MenuDish]
     evening: list[MenuDish]
+    extras: list[ExtraOut] = []
+    extra_offers: list[ExtraOffer] = []
+    address: Optional[str] = None  # set only when this day goes somewhere else
+
+
+class ExtraRequest(BaseModel):
+    day: int = Field(ge=1, le=7)
+    box: Literal["morning", "evening"]
+    kind: Literal["caregiver_meal", "coconut_water", "fruit_bowl", "extra_soup"]
+    add: bool
+
+
+class AddressRequest(BaseModel):
+    date: date
+    address: Optional[str] = Field(default=None, max_length=400)
+
+    @field_validator("address", mode="before")
+    @classmethod
+    def _clean(cls, v: object) -> object:
+        if isinstance(v, str):
+            v = " ".join(v.split())
+            if v and len(v) < 8:
+                raise ValueError("Write the full address, at least 8 characters.")
+            return v or None
+        return v
 
 
 class ChoiceOut(BaseModel):
@@ -265,7 +309,7 @@ class ChooseRequest(BaseModel):
     day: int = Field(ge=1, le=7)
     box: Literal["morning", "evening"]
     position: int = Field(ge=0, le=7)
-    dish: str = Field(min_length=1, max_length=120)
+    dish: str = Field(max_length=120)  # empty: leave this side item out
 
 
 class ChoicesAction(BaseModel):
@@ -355,6 +399,7 @@ class OrderOut(BaseModel):
     approved_plan: Optional[list[DayPlan]]
     dietitian_notes: str
     start_date: Optional[date]
+    referred_by: str = ""
     state: OrderState
     listed_price: Optional[int]
     billing: Optional[BillingOut]
@@ -364,6 +409,7 @@ class OrderOut(BaseModel):
     customer_whatsapp_url: str
     swaps_allowed: bool
     choices: list[ChoiceOut]
+    extras: list[ExtraOut] = []
     erase_blocked: Optional[str]
 
 
@@ -395,6 +441,28 @@ class DeliveryMark(BaseModel):
     note: str = Field(default="", max_length=300)
 
 
+class CookingVideoIn(BaseModel):
+    date: date
+    box: Literal["morning", "evening"]
+    url: str = Field(min_length=12, max_length=300)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v: str) -> str:
+        v = v.strip()
+        if not re.fullmatch(r"https://[^\s<>\"']+", v):
+            raise ValueError("Paste the full video link, starting with https://")
+        return v
+
+
+class CookingVideoOut(BaseModel):
+    date: date
+    box: Literal["morning", "evening"]
+    url: str
+    by: str
+    sent_to: int  # families it has been queued for
+
+
 class DeliveryStop(BaseModel):
     order_id: str
     reference: str
@@ -406,11 +474,232 @@ class DeliveryStop(BaseModel):
     evening_state: Optional[Literal["DELIVERED", "MISSED"]]
     morning_note: str
     evening_note: str
+    collect: int = 0  # rupees for extras, paid at the door
+    extras: list[str] = []
+    address_changed: bool = False
 
 
 class DeliverySheet(BaseModel):
     date: date
     stops: list[DeliveryStop]
+    taste: list["TasteOut"] = []
+
+
+Clean = Annotated[str, BeforeValidator(lambda v: " ".join(v.split()) if isinstance(v, str) else v)]
+
+
+class ManualOrder(BaseModel):
+    """An order staff type in from a WhatsApp chat. The photo stays in WhatsApp and is never uploaded here."""
+
+    patient_name: Clean = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=20)
+    address: Clean = Field(min_length=8, max_length=400)
+    allergies: Clean = Field(default="", max_length=300)
+    consent_note: Clean = Field(min_length=3, max_length=200)
+    consent_confirmed: Literal[True]
+    condition: Condition
+    diagnosis_as_written: Clean = Field(min_length=2, max_length=200)
+    age_band: AgeBand
+    fever_status: FeverStatus = "unknown"
+    medicines: list[Clean] = Field(default=[], max_length=20)
+    comorbidities: list[Comorbidity] = Field(default=[], max_length=11)
+    doctor_diet_notes: Clean = Field(default="", max_length=400)
+    referred_by: Clean = Field(default="", max_length=80)
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+    @field_validator("medicines")
+    @classmethod
+    def _medicines(cls, v: list[str]) -> list[str]:
+        if any(len(m) > 80 for m in v):
+            raise ValueError("Write each medicine on its own line, up to 80 characters.")
+        return [m for m in v if m]
+
+
+class TasteRequest(BaseModel):
+    name: Clean = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=20)
+    address: Clean = Field(min_length=8, max_length=400)
+    allergies: Clean = Field(default="", max_length=300)
+    date: date
+    slot: Literal["morning", "evening"]
+    consent: Literal[True]
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+
+class ItemRequest(BaseModel):
+    name: Clean = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=20)
+    address: Clean = Field(min_length=8, max_length=400)
+    allergies: Clean = Field(default="", max_length=300)
+    date: date
+    slot: Literal["morning", "evening"]
+    items: dict[str, int] = Field(max_length=10)
+    consent: Literal[True]
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+
+class ItemOffer(BaseModel):
+    code: str
+    name: str
+    contains: Optional[list[str]]
+    price: Optional[int]
+
+
+class ItemInfo(BaseModel):
+    items: list[ItemOffer]
+    dates: list[date]
+    max_quantity: int
+
+
+class TasteDish(BaseModel):
+    name: str
+    contains: Optional[list[str]]
+
+
+class TasteInfo(BaseModel):
+    menu: list[TasteDish]
+    price: Optional[int]
+    dates: list[date]
+
+
+class TasteBooked(BaseModel):
+    reference: str
+    date: date
+    slot: Literal["morning", "evening"]
+    price: Optional[int]
+
+
+class TasteOut(BaseModel):
+    id: int
+    reference: str
+    name: str
+    phone: str
+    address: str
+    allergies: str
+    date: date
+    slot: Literal["morning", "evening"]
+    amount: Optional[int]
+    state: Literal["NEW", "CONFIRMED", "DELIVERED", "MISSED", "CANCELLED"]
+    note: str
+    by: str
+    created_at: str
+    items: list[str] = []  # single-item orders: what to cook and carry
+
+
+class TasteMove(BaseModel):
+    action: Literal["confirm", "deliver", "miss", "cancel", "reopen"]
+    note: str = Field(default="", max_length=300)
+
+
+class MessageOut(BaseModel):
+    id: int
+    event: str
+    reference: str
+    name: str
+    phone: str
+    body: str
+    state: Literal["PENDING", "SENT", "FAILED", "SKIPPED"]
+    channel: Literal["manual", "auto"]
+    error: str
+    by: str
+    created_at: str
+    sent_at: Optional[str]
+
+
+class MessagesOut(BaseModel):
+    automatic: bool
+    waiting: int
+    messages: list[MessageOut]
+
+
+class MessageAction(BaseModel):
+    action: Literal["sent", "skip", "retry"]
+
+
+class CookingHelpRequest(BaseModel):
+    name: Clean = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=20)
+    dishes: list[str] = Field(min_length=1, max_length=5)
+    how: Literal["call", "video"]
+    when: Clean = Field(default="", max_length=80)
+    note: Clean = Field(default="", max_length=300)
+    consent: Literal[True]
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+
+class CookingHelpOut(BaseModel):
+    id: int
+    name: str
+    phone: str
+    dishes: list[str]
+    how: str
+    when: str
+    note: str
+    state: Literal["NEW", "DONE"]
+    done_by: str
+    created_at: str
+
+
+class FamilyRecipeIn(BaseModel):
+    name: Clean = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=20)
+    title: Clean = Field(min_length=3, max_length=120)
+    ingredients: str = Field(min_length=10, max_length=2000)
+    method: str = Field(min_length=20, max_length=4000)
+    suggested_for: Clean = Field(default="", max_length=200)
+    consent: Literal[True]
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalise_indian_mobile(v)
+
+    @field_validator("ingredients", "method")
+    @classmethod
+    def _text(cls, v: str) -> str:
+        return "\n".join(line.strip() for line in v.strip().splitlines() if line.strip())
+
+
+class FamilyRecipeOut(BaseModel):
+    id: int
+    by: str  # first name only
+    title: str
+    ingredients: str
+    method: str
+    conditions: list[str]
+    note: str
+    may_contain: list[str]
+
+
+class FamilyRecipeReview(FamilyRecipeOut):
+    name: str
+    phone: str
+    suggested_for: str
+    state: Literal["PENDING", "APPROVED", "REJECTED"]
+    claims: list[str]
+    created_at: str
+
+
+class ReviewRequest(BaseModel):
+    action: Literal["approve", "reject"]
+    conditions: list[str] = Field(default=[], max_length=20)
+    note: Clean = Field(default="", max_length=400)
 
 
 class TrackRequest(BaseModel):
@@ -421,10 +710,12 @@ class TrackRequest(BaseModel):
     @classmethod
     def _reference(cls, v: str) -> str:
         bare = re.sub(r"[^A-Z0-9]", "", v.upper())
-        bare = bare[2:] if bare.startswith("DD") and len(bare) == 8 else bare
+        kind = "DD"
+        if len(bare) == 8 and bare[:2] in ("DD", "TB", "IT"):
+            kind, bare = bare[:2], bare[2:]
         if not re.fullmatch(r"[A-Z0-9]{6}", bare):
-            raise ValueError("Enter the booking reference, like DD-ABC234.")
-        return f"DD-{bare}"
+            raise ValueError("Enter the reference we gave you, like DD-ABC234 for a plan, TB-ABC234 for a taste box or IT-ABC234 for items.")
+        return f"{kind}-{bare}"
 
     @field_validator("phone")
     @classmethod
@@ -478,9 +769,34 @@ class TrackOut(BaseModel):
     open_requests: list[str]
 
 
+class TasteStatus(BaseModel):
+    """What a family sees about their taste box: no address or phone number."""
+
+    reference: str
+    first_name: str
+    date: date
+    slot: Literal["morning", "evening"]
+    state: Literal["NEW", "CONFIRMED", "DELIVERED", "MISSED", "CANCELLED"]
+    price: Optional[int]
+    menu: list[TasteDish]
+    can_cancel: bool
+
+
+class TasteCancel(BaseModel):
+    reference: str = Field(max_length=20)
+    phone: str = Field(max_length=20)
+    reason: str = Field(default="", max_length=200)
+
+    _reference = field_validator("reference")(TrackRequest._reference.__func__)
+    _phone = field_validator("phone")(TrackRequest._phone.__func__)
+
+
 class TrackLogin(BaseModel):
-    token: str
-    order: TrackOut
+    """A plan comes with a token for the order page. A taste box is shown as it is."""
+
+    token: Optional[str] = None
+    order: Optional[TrackOut] = None
+    taste: Optional[TasteStatus] = None
 
 
 class ApproveRequest(BaseModel):
@@ -533,6 +849,7 @@ class PrepSheet(BaseModel):
     modifier_summary: str
     labels: list[PrepLabel]
     awaiting_payment: int = 0
+    taste_boxes: int = 0
 
 
 class ApproveResult(BaseModel):
@@ -590,6 +907,7 @@ class LoginRequest(BaseModel):
 class LoginResult(BaseModel):
     token: str
     name: str
+    role: Literal["admin", "dietitian", "ops", "kitchen", "rider"] = "admin"
     expires_in: int
 
 
@@ -630,3 +948,6 @@ class TastingBoxOut(BaseModel):
     city: str
     message: str
     created_at: str
+
+
+DeliverySheet.model_rebuild()

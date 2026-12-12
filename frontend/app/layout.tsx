@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Kalam, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+// Indian handwriting (OFL): the doctor's biro, the family's sticky note, amma's notebook.
+const kalam = Kalam({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--font-kalam", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "DocDabba: recovery meals after discharge", template: "%s | DocDabba" },
   description:
-    "Doctor-aligned, zero-oil, home-cooked recovery meals for fever, stomach, surgery, maternity and long-term conditions. Delivered warm twice a day.",
+    "Home-cooked recovery meals planned from your doctor's advice, for fever, stomach, surgery, maternity and long-term conditions. No frying, mild spice. Delivered warm twice a day.",
 };
 
 // Form-filling browser extensions stamp fdprocessedid on every button before React starts, and
@@ -26,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#faf6ee" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={jakarta.variable} data-scroll-behavior="smooth">
+    <html lang="en-IN" className={`${jakarta.variable} ${kalam.variable}`} data-scroll-behavior="smooth">
       {process.env.NODE_ENV === "development" && (
         <head><script dangerouslySetInnerHTML={{ __html: STRIP_EXTENSION_ATTRIBUTE }} /></head>
       )}

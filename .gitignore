@@ -1,0 +1,33 @@
+# Secrets: never commit. Copy the .env.example files instead.
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Databases hold health data
+*.db
+*.db-*
+*.sqlite
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Rendered videos are rebuilt from launch-kit/*/source scripts (too big for git)
+*.mp4
+
+# Local backups and editor/OS clutter
+.pre-recipes-backup/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

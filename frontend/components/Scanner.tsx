@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { CONSENT_TEXT } from "@/lib/site";
+import { CONSENT_TEXT, WHATSAPP_NUMBER } from "@/lib/site";
 import { packages, personal, protocols } from "@/lib/catalogue";
 import { Reading } from "@/components/Reading";
 import { stageName, type ConfirmResult, type PlanCode, type ScanResult } from "@/lib/types";
@@ -157,7 +157,16 @@ function ScannerDialog({ initialPlan, onClose }: { initialPlan: PlanCode; onClos
       <div className="px-5 py-6 sm:px-8">
         {error && (
           <p role="alert" className="mb-5 flex gap-2.5 border border-terra bg-white p-3.5 text-[0.9375rem]">
-            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-terra" aria-hidden /> {error}
+            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-terra" aria-hidden />
+            <span>
+              {error}
+              {step === "form" && WHATSAPP_NUMBER && (
+                <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello DocDabba, I want to book a recovery plan. I am sending the prescription photo here.")}`}
+                  target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 font-semibold underline underline-offset-4">
+                  <MessageCircle size={18} aria-hidden /> Or send the prescription photo on WhatsApp; we will book it for you
+                </a>
+              )}
+            </span>
           </p>
         )}
 

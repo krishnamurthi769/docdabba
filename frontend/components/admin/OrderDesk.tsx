@@ -22,7 +22,6 @@ const KINDS: Record<Kind, [string, string]> = {
 const kindOf = (o: Order): Kind => (o.state === "REVIEW" ? (o.status === "MANUAL_REVIEW_REQUIRED" ? "MANUAL" : "PENDING") : o.state);
 const refundDue = (o: Order) => (o.billing?.refund_due ?? 0) > 0;
 const needsWork = (o: Order) => o.state === "REVIEW" || o.state === "CHECKING" || refundDue(o);
-const FILTERS = ["ALL", ...(Object.keys(KINDS) as Kind[])] as const;
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "");
 
 export function Badge({ order }: { order: Order }) {
@@ -43,10 +42,20 @@ interface DeskProps {
   onKitchen: () => void;
 }
 
+const VIEWS: [string, (o: Order) => boolean][] = [
+  ["To do", needsWork],
+  ["Waiting to pay", (o) => o.state === "PAY"],
+  ["Delivering", (o) => o.state === "SCHEDULED" || o.state === "ACTIVE"],
+  ["All", () => true],
+];
+
 export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: DeskProps) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
+  const [view, setView] = useState(orders.some(needsWork) ? "To do" : "All");
+  const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const shown = orders.filter((o) => filter === "ALL" || kindOf(o) === filter);
+  const test = VIEWS.find(([v]) => v === view)?.[1] ?? (() => true);
+  const words = search.trim().toLowerCase();
+  const shown = orders.filter((o) => test(o) && (!words || `${o.patient_name} ${o.reference} ${o.phone}`.toLowerCase().includes(words)));
   const order = orders.find((o) => o.id === picked) ?? shown.find(needsWork) ?? shown[0];
 
   if (!orders.length) return <p className="border border-line bg-white p-10 text-center text-mute">No orders yet. Confirmed bookings appear here.</p>;
@@ -54,12 +63,17 @@ export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: Des
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[18rem_1fr]">
       <aside className="border border-line bg-white xl:sticky xl:top-4">
-        <label className="block border-b border-line p-3">
-          <span className="sr-only">Show orders with status</span>
-          <select className="field" value={filter} onChange={(e) => { setFilter(e.target.value as typeof filter); setPicked(null); }}>
-            {FILTERS.map((f) => <option key={f} value={f}>{f === "ALL" ? "All orders" : KINDS[f][0]} ({f === "ALL" ? orders.length : orders.filter((o) => kindOf(o) === f).length})</option>)}
-          </select>
-        </label>
+        <div className="space-y-3 border-b border-line p-3">
+          <label className="block"><span className="sr-only">Search orders</span><input className="field" type="search" placeholder="Search name, reference or phone" value={search} onChange={(e) => { setSearch(e.target.value); setPicked(null); }} /></label>
+          <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5">
+            {VIEWS.map(([v, t]) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setPicked(null); }}
+                className={`min-h-11 border px-2.5 text-sm font-semibold ${view === v ? "border-ink bg-ink text-cream" : "border-[#8d8677] bg-white hover:border-ink"}`}>
+                {v} {orders.filter(t).length}
+              </button>
+            ))}
+          </div>
+        </div>
         <ul className="max-h-[70dvh] overflow-y-auto">
           {shown.map((o) => (
             <li key={o.id} className="border-b border-line last:border-b-0">
@@ -70,7 +84,7 @@ export function OrderDesk({ orders, token, onError, onApproved, onKitchen }: Des
               </button>
             </li>
           ))}
-          {!shown.length && <li className="p-5 text-center text-mute">None with this status.</li>}
+          {!shown.length && <li className="p-5 text-center text-mute">{words ? "No order matches." : view === "To do" ? "Nothing to do. All caught up." : "None here."}</li>}
         </ul>
       </aside>
       {order && <OrderDetail key={order.id + order.status + (order.cancellation ? "x" : "")} order={order} token={token} onError={onError} onApproved={onApproved} onPick={setPicked} onKitchen={onKitchen} />}
@@ -164,15 +178,19 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
           <Pair k="Phone" v={<a href={`tel:${order.phone}`} className="underline underline-offset-2">{order.phone}</a>} />
           <Pair k="Address" v={order.address} />
           <Pair k="Received" v={when(order.confirmed_at)} />
+          {order.referred_by && <Pair k="Referred by" v={order.referred_by} />}
           {approved && <Pair k="Approved" v={`${order.approved_by}, ${when(order.approved_at)}`} />}
           {approved && order.start_date && <Pair k="First delivery" v={new Date(`${order.start_date}T00:00`).toLocaleDateString("en-IN", { dateStyle: "medium" })} />}
         </dl>
       </header>
 
+      <NextStep order={order} />
       {closed && <PaymentPanel order={order} token={token} onError={onError} onChanged={onApproved} />}
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[22rem_1fr]">
-        <section aria-label="What the document says" className="space-y-5 border border-line bg-white p-5">
+        <details open={!closed} className="group border border-line bg-white">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 p-5 font-bold">Patient, document and alerts<span className="text-sm font-normal text-mute group-open:hidden">Show</span></summary>
+        <section aria-label="What the document says" className="space-y-5 px-5 pb-5">
           {order.allergies && <p className="border-2 border-terra p-3 font-semibold">Allergies: {order.allergies}</p>}
           {draft.manual_review_reasons.length > 0 && (
             <Block title="Why it needs you"><ul className="list-disc space-y-1 pl-5">{draft.manual_review_reasons.map((r) => <li key={r}>{r}</li>)}</ul></Block>
@@ -199,6 +217,7 @@ function OrderDetail({ order, token, onError, onApproved, onPick, onKitchen }: D
           </Block>
           <Reading x={x} />
         </section>
+        </details>
 
         <section aria-label="Seven-day plan" className="min-w-0 border border-line bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -284,4 +303,23 @@ function Pair({ k, v }: { k: string; v: React.ReactNode }) {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="text-[0.9375rem]"><h3 className="mb-1.5 text-base font-bold">{title}</h3>{children}</div>;
+}
+
+const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** One plain sentence on what to do with this order now. */
+function NextStep({ order }: { order: Order }) {
+  const b = order.billing;
+  let text: string;
+  if (order.state === "REVIEW") text = order.status === "MANUAL_REVIEW_REQUIRED"
+    ? "Read why it needs you, write or load a plan, add a note, then press Approve & Ask for Payment at the bottom."
+    : "Check the 7-day plan below, then press Approve & Ask for Payment at the bottom.";
+  else if (order.state === "PAY") text = "Waiting for the family to pay. Send them the \u201cplan approved\u201d message from Messages if you have not.";
+  else if (order.state === "CHECKING") text = `Check your bank for ${b ? money(b.amount) : "the payment"}${b?.utr ? ` with payment number ${b.utr}` : ""}, then press Confirm payment below.`;
+  else if (b && b.refund_due > 0) text = `Return ${money(b.refund_due)} to the family from your bank or UPI app, then record it below.`;
+  else if (order.state === "SCHEDULED") text = `Paid. Meals start on ${order.days.find((d) => !d.skipped)?.date ?? "the first day"}. Nothing to do until then.`;
+  else if (order.state === "ACTIVE") text = "Delivering. Mark each box in Today, Deliveries.";
+  else if (order.state === "DONE") text = "All seven days are done.";
+  else text = "Cancelled. Nothing more to do.";
+  return <p className="mt-4 border-l-4 border-terra bg-white p-4 text-lg"><strong>Next step: </strong>{text}</p>;
 }

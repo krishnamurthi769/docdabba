@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import fulfilment
+import taste
 from database import Billing, Cancellation, Order
 from dates import IST, LOCK_HOUR, PLAN_DAYS, first_delivery_date, today_ist  # noqa: F401 - used through this module
 from schemas import DishCount, ModifierCount, PrepLabel, PrepSheet
@@ -57,10 +58,29 @@ def build_prep_sheet(db: Session, day: dt.date) -> PrepSheet:
             )
         )
 
+    boxes = taste.cooking(db, day)
+    for box in boxes:
+        counter = morning if box.slot == "morning" else evening
+        for dish, quantity in taste.items_of(box):
+            names.setdefault(dish.casefold(), dish)
+            counter[dish.casefold()] += quantity
+        if box.allergies:
+            modifiers["Allergy"] += 1
+        kind = "Single items" if taste.is_items(box) else "Taste box"
+        food = taste.lines(box)
+        labels.append(
+            PrepLabel(
+                reference=box.reference, patient_name=box.name, day=1, stage="steady", stage_label=kind, modifiers=[], sticker_alerts=[],
+                allergies=box.allergies, dietitian_notes=f"{kind}. Not a diet plan.",
+                morning=food if box.slot == "morning" else [], evening=food if box.slot == "evening" else [],
+            )
+        )
+
     counted = [ModifierCount(label=k, count=n) for k, n in modifiers.most_common()]
     return PrepSheet(
         date=day,
         patients=len(cooking),
+        taste_boxes=len(boxes),
         morning=_counts(morning, names),
         evening=_counts(evening, names),
         modifiers=counted,

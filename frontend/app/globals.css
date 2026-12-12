@@ -10,6 +10,11 @@
   --color-sage: #3d6b59;
   --color-mute: #5c574e;
   --color-line: #d9d1c2;
+  --color-gold: #f2ae1c;
+  --color-gold-ink: #8a5a00;
+  --color-forest: #0e4b45;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-hand: var(--font-kalam);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -28,29 +33,72 @@
   .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem;
-    padding: 0.75rem 1.5rem; font-weight: 600; border: 1px solid transparent;
-    transition: background-color 0.15s, color 0.15s;
+    padding: 0.75rem 1.5rem; font-weight: 600; border: 1px solid transparent; border-radius: 999px;
+    transition: background-color 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
   }
   .btn-primary { background: var(--color-terra); color: #fff; }
-  .btn-primary:hover:not(:disabled) { background: #9c3d1f; }
+  .btn-primary:hover:not(:disabled) { background: #9c3d1f; transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgb(184 74 39 / 0.8); }
   .btn-primary:disabled { background: #cfc6b8; color: #5c574e; }
   .btn-line { border-color: currentColor; }
   .btn-line:hover:not(:disabled) { background: var(--color-ink); color: var(--color-cream); border-color: var(--color-ink); }
   .field {
     width: 100%; min-height: 3rem; padding: 0.65rem 0.85rem; background: #fff; color: var(--color-ink);
-    border: 1px solid #8d8677; font-size: 1rem;
+    border: 1px solid #8d8677; font-size: 1rem; border-radius: 0.75rem;
   }
   .field:focus { outline: 2px solid var(--color-terra); outline-offset: -1px; border-color: var(--color-terra); }
   /* Grows with its text, so no dish is ever hidden. Older browsers fall back to the generous rows value. */
   @supports (field-sizing: content) {
     .dishes { field-sizing: content; }
   }
+  /* Flat paper with real grain (brand book: one flat colour, feTurbulence grain). No glowing orbs. */
+  .glow { background: var(--color-cream); }
+  .grain::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.3; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Real things on a table. */
+  .hand { font-family: var(--font-hand), "Segoe Print", cursive; font-weight: 400; letter-spacing: 0; }
+  .biro { color: #1d3a8a; }
+  .paper { background: #fffdf6; box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 18px 30px -12px rgb(31 26 23 / 0.45), 0 4px 8px rgb(31 26 23 / 0.12); }
+  .note-yellow { background: linear-gradient(175deg, #ffe58a, #fbd65a 70%, #f4c943); box-shadow: 0 16px 24px -12px rgb(31 26 23 / 0.5), 0 2px 4px rgb(31 26 23 / 0.15); }
+  .tape { position: absolute; height: 1.6em; width: 5.5em; background: rgb(240 230 200 / 0.75); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 1.95em, rgb(29 58 138 / 0.18) 1.95em 2em); }
+  .glass {
+    background: rgb(255 255 255 / 0.94); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / 0.9); box-shadow: 0 24px 48px -24px rgb(26 26 26 / 0.35), 0 2px 6px rgb(26 26 26 / 0.06);
+  }
+  .card { background: #fff; border-radius: 1.5rem; border: 1px solid var(--color-line); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 999px;
+    background: #fff; border: 1px solid var(--color-line); font-weight: 600; white-space: nowrap; transition: border-color 0.15s, background 0.15s;
+  }
+  .chip:hover { border-color: var(--color-ink); }
+  .serif-i { font-family: var(--font-hand), "Segoe Print", cursive; font-style: normal; font-weight: 700; letter-spacing: 0; margin-left: 0.12em; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
   .label { display: block; font-weight: 600; font-size: 0.9375rem; margin-bottom: 0.375rem; }
 }
 
+/* Hero cards float a little, like steam. */
+@keyframes float { 50% { transform: translateY(-8px); } }
+.float { animation: float 6s ease-in-out infinite; }
+.float-late { animation: float 7s ease-in-out 1.5s infinite; }
+@keyframes rise { from { transform: translateY(14px); } }
+.rise { animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+
+/* The dashed roads on the home page drift toward where the food goes. */
+@keyframes road { to { stroke-dashoffset: -36; } }
+.road { animation: road 1.6s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .road, .float, .float-late, .rise { animation: none !important; }
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Room for the phone tab bar, so it never covers the footer. */
+@media (width < 64rem) {
+  body:has(nav[aria-label="Quick"]) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 }
 
 @media print {

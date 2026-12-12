@@ -20,6 +20,11 @@ export const personal = data.personal;
 export const packages = data.packages as { code: PlanCode; name: string; price: number | null }[];
 export const packageName = (code: PlanCode) => packages.find((p) => p.code === code)?.name ?? "Match from my document";
 
+export interface RecipeInfo { id: string; name: string; minutes: number; ingredients: string[]; steps: string[]; serve: string; contains: string[] | null; conditions: string[] }
+export const recipes = data.recipes as RecipeInfo[];
+/** The recipe for a dish on our menus, by its name. Dishes a dietitian wrote by hand have none. */
+export const recipeId = (dish: string) => recipes.find((r) => r.name === dish)?.id;
+
 const CONTAINS = data.contains as Record<string, string[]>;
 /** Allergens in a dish from our own menus. */
 export const contains = (dish: string): string[] => CONTAINS[dish] ?? [];

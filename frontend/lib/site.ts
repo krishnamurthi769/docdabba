@@ -1,6 +1,7 @@
 const digits = (v: string | undefined) => (v ?? "").replace(/\D/g, "");
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// "localhost" can resolve to IPv6 (::1), where the local API does not listen; the IPv4 address always works.
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "").replace("//localhost:", "//127.0.0.1:");
 export const FSSAI_NUMBER = digits(process.env.NEXT_PUBLIC_FSSAI_NUMBER);
 export const WHATSAPP_NUMBER = digits(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
 

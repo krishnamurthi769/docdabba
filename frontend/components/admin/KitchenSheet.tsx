@@ -4,6 +4,7 @@ import { Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { stageName, type PrepSheet } from "@/lib/types";
+import { CookingVideos } from "./CookingVideos";
 
 const addDays = (iso: string, n: number) => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -43,11 +44,15 @@ export function KitchenSheet({ token, onError }: { token: string; onError: (e: u
       <h2 className="text-2xl font-bold">
         {new Date(`${sheet.date}T00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
       </h2>
-      <p className="mt-1 text-lg">{sheet.patients === 1 ? "1 patient" : `${sheet.patients} patients`}{sheet.patients > 0 && `, ${sheet.patients * 2} boxes`}</p>
+      <p className="mt-1 text-lg">{sheet.patients === 1 ? "1 patient" : `${sheet.patients} patients`}{sheet.patients > 0 && `, ${sheet.patients * 2} boxes`}{sheet.taste_boxes > 0 && `, plus ${sheet.taste_boxes} taste ${sheet.taste_boxes === 1 ? "box" : "boxes"}`}</p>
+
+      {today && <CookingVideos token={token} date={sheet.date} today={today} onError={onError} />}
 
       {sheet.awaiting_payment > 0 && <p className="no-print mt-3 border border-line bg-white p-3.5">{sheet.awaiting_payment === 1 ? "1 approved order is" : `${sheet.awaiting_payment} approved orders are`} waiting for payment and not counted here.</p>}
 
-      {sheet.patients === 0 ? (
+      {sheet.taste_boxes > 0 && <p className="mt-3 border border-line bg-white p-3.5">Includes {sheet.taste_boxes === 1 ? "1 taste box" : `${sheet.taste_boxes} taste boxes`}. Their labels say Taste box.</p>}
+
+      {sheet.patients === 0 && sheet.taste_boxes === 0 ? (
         <p className="mt-6 border border-line bg-white p-8 text-center text-mute">Nothing to cook on this date. A plan starts the morning after its payment is confirmed, or the day after that if it is past 8 PM.</p>
       ) : (
         <>

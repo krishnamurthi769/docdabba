@@ -21,6 +21,8 @@ from schemas import DayPlan
 
 MAX_OPTIONS = 5
 MAX_CHANGES_A_DAY = 2  # the rules do not count calories, so a day stays close to what was approved
+# Side items a family may leave out. Never the main dish of a box, and never the day's only protein.
+REMOVABLE = frozenset({"fruit", "drink", "bite"})
 BOXES = ("morning", "evening")
 
 
@@ -40,14 +42,44 @@ def forbidden(order: Order, protocol: Protocol) -> frozenset[str]:
     return frozenset(banned)
 
 
-def chosen_plan(order: Order, choices: list[Choice]) -> list[dict]:
-    """The approved plan with the family's choices in it. The approved plan itself is never changed."""
+def chosen_plan(order: Order, choices: list[Choice], gaps: bool = False) -> list[dict]:
+    """
+    The approved plan with the family's choices in it. The approved plan itself is never changed.
+    A removed dish is an empty string; with gaps=False it is left out, which is what the kitchen cooks.
+    """
     plan = [{**d, "morning": list(d["morning"]), "evening": list(d["evening"])} for d in order.approved_plan or []]
     for c in choices:
         box = plan[c.day - 1][c.box] if c.day <= len(plan) else []
         if c.position < len(box):
             box[c.position] = c.chosen
+    if not gaps:
+        for day in plan:
+            for b in BOXES:
+                day[b] = [n for n in day[b] if n]
     return plan
+
+
+def _changed(order: Order, meals: dict, day: int) -> set[tuple[str, int]]:
+    base = order.approved_plan[day - 1]
+    return {(b, k) for b in BOXES for k, n in enumerate(meals[b]) if n != base[b][k]}
+
+
+def removable(order: Order, protocol: Optional[Protocol], plan: list[dict], day: int, box: str, position: int) -> bool:
+    """True when this side item can be left out today without losing the main dish or the day's protein."""
+    if protocol is None:
+        return False
+    meals = plan[day - 1]
+    original = BY_NAME.get(order.approved_plan[day - 1][box][position])
+    if original is None or CATEGORY[original.id] not in REMOVABLE or not meals[box][position]:
+        return False
+    changed = _changed(order, meals, day)
+    if len(changed) >= MAX_CHANGES_A_DAY and (box, position) not in changed:
+        return False
+    left = [n for b in BOXES for k, n in enumerate(meals[b]) if n and (b, k) != (box, position)]
+    approved = order.approved_plan[day - 1]
+    if _has_protein(approved["morning"] + approved["evening"]) and not _has_protein(left):
+        return False
+    return len([n for k, n in enumerate(meals[box]) if n and k != position]) >= 1
 
 
 def options_for(order: Order, protocol: Optional[Protocol], plan: list[dict], day: int, box: str, position: int) -> list[str]:
@@ -59,8 +91,9 @@ def options_for(order: Order, protocol: Optional[Protocol], plan: list[dict], da
     stage = next((s for s in protocol.stages if s.code == meals["stage"]), None)
     if original is None or stage is None:
         return []  # a dish the dietitian wrote by hand is not ours to replace
-    base = order.approved_plan[day - 1]
-    changed = {(b, k) for b in BOXES for k, n in enumerate(meals[b]) if n != base[b][k]}
+    if not meals[box][position]:
+        return []  # left out: it can only be brought back
+    changed = _changed(order, meals, day)
     if len(changed) >= MAX_CHANGES_A_DAY and (box, position) not in changed:
         return []
     kind, banned = CATEGORY[original.id], forbidden(order, protocol)
@@ -105,7 +138,7 @@ def menu_rows(order: Order, options: Optional[OrderOptions], choices: list[Choic
     """Every day's boxes, with what each dish contains and what may be chosen instead."""
     if not order.approved_plan:
         return []
-    plan, protocol, lock = chosen_plan(order, choices), protocol_of(options), first_delivery_date()
+    plan, protocol, lock = chosen_plan(order, choices, gaps=True), protocol_of(options), first_delivery_date()
     rows = []
     for day, meals in enumerate(plan, start=1):
         date = dates_by_day.get(day)
@@ -115,10 +148,13 @@ def menu_rows(order: Order, options: Optional[OrderOptions], choices: list[Choic
         for box in BOXES:
             boxes[box] = [
                 {
-                    "name": name,
-                    "contains": contains(name),
-                    "original": order.approved_plan[day - 1][box][k] if order.approved_plan[day - 1][box][k] != name else None,
+                    "name": name or order.approved_plan[day - 1][box][k],
+                    "contains": contains(name or order.approved_plan[day - 1][box][k]),
+                    "original": order.approved_plan[day - 1][box][k] if order.approved_plan[day - 1][box][k] != name and name else None,
                     "options": options_for(order, protocol, plan, day, box, k) if can else [],
+                    "removable": can and removable(order, protocol, plan, day, box, k),
+                    "removed": not name,
+                    "restorable": can and not name,
                 }
                 for k, name in enumerate(meals[box])
             ]
@@ -137,7 +173,14 @@ def choose(db: Session, order: Order, options: Optional[OrderOptions], choices: 
         raise NotAChoice("That day is no longer in the plan.")
     if date is not None and date < first_delivery_date():
         raise NotAChoice("That day is locked. Changes close at 8 PM the evening before.")
-    if name not in options_for(order, protocol_of(options), chosen_plan(order, choices), day, box, position):
+    plan, protocol, original = chosen_plan(order, choices, gaps=True), protocol_of(options), order.approved_plan[day - 1][box][position]
+    if name == "":
+        if not removable(order, protocol, plan, day, box, position):
+            raise NotAChoice("This dish cannot be left out: it is the main dish, the day's protein, or the day already has two changes.")
+    elif not plan[day - 1][box][position]:
+        if name != original:
+            raise NotAChoice("Bring the dish back first, then choose another.")
+    elif name not in options_for(order, protocol, plan, day, box, position):
         raise NotAChoice("That dish is not one of the safe choices here.")
     row = next((c for c in choices if (c.day, c.box, c.position) == (day, box, position)), None)
     if name == order.approved_plan[day - 1][box][position]:

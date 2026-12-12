@@ -23,14 +23,19 @@ from starlette.formparsers import MultiPartParser
 from starlette.responses import JSONResponse
 
 import choices
+import cooking
+import extras as extra_rules
 import fulfilment
+import notify
 import privacy
 import settings
+import taste
 import vision
 from dishes import DISHES, NO_ALLERGY, allergen_tags
-from database import Billing, DataRequest, Erasure, Order, OrderOptions, ProtocolSignOff, SessionLocal, TastingBox, create_tables, get_db, iso, utcnow
+from database import Billing, CookingHelp, CookingVideo, DataRequest, FamilyRecipe, Erasure, Message, Order, OrderOptions, TasteOrder, ProtocolSignOff, SessionLocal, TastingBox, create_tables, get_db, iso, utcnow
 from kitchen import build_prep_sheet, first_delivery_date, today_ist
 from protocols import PACKAGES, PERSONAL, PROTOCOLS, Protocol
+from drugs import known_classes
 from rule_engine import CannotSubstitute, build_diet_draft, build_plan, red_list_violations
 from schemas import (
     ApproveRequest,
@@ -45,6 +50,10 @@ from schemas import (
     ConditionRequest,
     ConfirmRequest,
     ConfirmResult,
+    CookingHelpOut,
+    CookingVideoIn,
+    CookingVideoOut,
+    CookingHelpRequest,
     DataRequestIn,
     DataRequestOut,
     DayPlan,
@@ -53,11 +62,22 @@ from schemas import (
     DeliverySheet,
     DeliveryStop,
     DietDraft,
+    AddressRequest,
     EraseRequest,
+    ExtraOut,
+    ExtraRequest,
+    FamilyRecipeIn,
+    FamilyRecipeOut,
+    FamilyRecipeReview,
     ErasureOut,
     LoginRequest,
     LoginResult,
+    ManualOrder,
+    Medication,
     MenuDay,
+    MessageAction,
+    MessageOut,
+    MessagesOut,
     OrderOut,
     PaymentAction,
     PlanCode,
@@ -67,11 +87,21 @@ from schemas import (
     ProtocolOut,
     ProtocolState,
     RefundRequest,
+    ReviewRequest,
     ScanResult,
     ServiceDay,
     SignOffRequest,
     Stage,
     TastingBoxOut,
+    TasteBooked,
+    ItemInfo,
+    ItemRequest,
+    TasteCancel,
+    TasteStatus,
+    TasteInfo,
+    TasteMove,
+    TasteOut,
+    TasteRequest,
     TastingBoxRequest,
     TrackLogin,
     TrackOut,
@@ -121,13 +151,19 @@ async def lifespan(_app: FastAPI):
     with SessionLocal() as db:
         purge_unconfirmed(db)
         retention_once_a_day(db)
+    notify.start()
     if not settings.OPENAI_API_KEY:
         log.warning("OPENAI_API_KEY is not set: prescription scanning will answer 503.")
     if not fulfilment.upi_ready():
         log.warning("UPI_ID is missing or not valid: customers see no UPI payment option.")
-    if len(settings.ADMIN_PIN) < settings.MIN_PIN_LENGTH:
+    if settings.STAFF_ACCOUNTS:
+        log.info("Staff accounts: %d. ADMIN_PIN is not used.", len(settings.STAFF_ACCOUNTS))
+    elif len(settings.ADMIN_PIN) < settings.MIN_PIN_LENGTH:
         log.warning("ADMIN_PIN is missing or shorter than %d: the dashboard is locked.", settings.MIN_PIN_LENGTH)
+    else:
+        log.warning("Everyone shares ADMIN_PIN and can approve plans. Set STAFF_ACCOUNTS before more people sign in.")
     yield
+    notify.stop()
 
 
 app = FastAPI(title="DocDabba API", version="1.0.0", lifespan=lifespan)
@@ -183,7 +219,8 @@ class RateLimit:
 
 
 scan_limit = RateLimit(20, 60 * 60)
-form_limit = RateLimit(5, 60 * 60)
+# Each public form has its own limit, so one busy hospital Wi-Fi cannot block another form.
+form_limits: dict[str, RateLimit] = defaultdict(lambda: RateLimit(10, 60 * 60))
 login_failures = RateLimit(5, 15 * 60)
 track_failures = RateLimit(10, 15 * 60)  # per connection
 track_reference_failures = RateLimit(10, 60 * 60)  # per booking, so a phone number cannot be guessed from many connections
@@ -198,15 +235,15 @@ def _sign(payload: bytes) -> str:
     return hmac.new(settings.ADMIN_SESSION_SECRET.encode(), payload, hashlib.sha256).hexdigest()
 
 
-def make_token(name: str) -> str:
+def make_token(name: str, role: str = "admin") -> str:
     payload = base64.urlsafe_b64encode(
-        json.dumps({"name": name, "exp": int(time.time()) + settings.ADMIN_SESSION_SECONDS}).encode()
+        json.dumps({"name": name, "role": role, "exp": int(time.time()) + settings.ADMIN_SESSION_SECONDS}).encode()
     )
     return f"{payload.decode()}.{_sign(payload)}"
 
 
-def require_dietitian(authorization: Annotated[str, Header()] = "") -> str:
-    """Returns the signed-in dietitian's name."""
+def staff_session(authorization: str) -> tuple[str, str]:
+    """(name, role) of the signed-in staff member. "admin" is the shared ADMIN_PIN, used only while no accounts are set."""
     denied = HTTPException(401, "Please sign in again.")
     scheme, _, token = authorization.partition(" ")
     payload, _, signature = token.partition(".")
@@ -215,12 +252,44 @@ def require_dietitian(authorization: Annotated[str, Header()] = "") -> str:
     ):
         raise denied
     data = json.loads(base64.urlsafe_b64decode(payload))
+    role = data.get("role", "admin")
     if data["exp"] < time.time():
         raise denied
-    return data["name"]
+    if settings.STAFF_ACCOUNTS:
+        account = settings.STAFF_ACCOUNTS.get(data["name"].casefold())
+        if account is None or account["role"] != role:  # removed or changed since this sign-in
+            raise denied
+    elif role != "admin":
+        raise denied
+    return data["name"], role
 
 
-Dietitian = Annotated[str, Depends(require_dietitian)]
+def staff_with(*roles: str):  # noqa: ANN201
+    allowed = {"admin", *roles}
+
+    def check(authorization: Annotated[str, Header()] = "") -> str:
+        name, role = staff_session(authorization)
+        if role not in allowed:
+            raise HTTPException(403, "Your account cannot do this. Ask the person who runs DocDabba.")
+        return name
+
+    return check
+
+
+def require_registered_dietitian(authorization: Annotated[str, Header()] = "") -> str:
+    """Only a dietitian account (or the shared pilot PIN) may approve food. The record names the registration number."""
+    name = staff_with("dietitian")(authorization)
+    account = settings.STAFF_ACCOUNTS.get(name.casefold())
+    if account and account["registration_no"]:
+        return f"{name} (Reg. {account['registration_no']})"[:80]
+    return name
+
+
+# Who may do what. The shared ADMIN_PIN ("admin") may do everything, for the pilot only.
+Dietitian = Annotated[str, Depends(staff_with("dietitian", "ops"))]  # office work: orders, payments, messages, privacy
+RegisteredDietitian = Annotated[str, Depends(require_registered_dietitian)]  # approving plans, protocols and recipes
+Kitchen = Annotated[str, Depends(staff_with("dietitian", "ops", "kitchen"))]
+Rider = Annotated[str, Depends(staff_with("dietitian", "ops", "rider"))]
 
 
 def make_family_token(order_id: str) -> str:
@@ -251,16 +320,27 @@ Family = Annotated[fulfilment.Extras, Depends(require_family)]
 
 @app.post("/api/v1/admin/login", response_model=LoginResult)
 def login(body: LoginRequest, request: Request) -> LoginResult:
-    if len(settings.ADMIN_PIN) < settings.MIN_PIN_LENGTH:
+    accounts = settings.STAFF_ACCOUNTS
+    if not accounts and len(settings.ADMIN_PIN) < settings.MIN_PIN_LENGTH:
         raise HTTPException(503, "The dashboard is locked. Set ADMIN_PIN (6 or more digits) in backend/.env.")
     ip = client_ip(request)
     if login_failures.blocked(ip):
         raise HTTPException(429, "Too many wrong PINs. Try again in 15 minutes.")
-    if not hmac.compare_digest(body.pin.encode(), settings.ADMIN_PIN.encode()):
-        login_failures.add(ip)
-        raise HTTPException(401, "Wrong PIN.")
     name = body.name.strip()
-    return LoginResult(token=make_token(name), name=name, expires_in=settings.ADMIN_SESSION_SECONDS)
+    if accounts:
+        account = accounts.get(name.casefold())
+        # Compare against a dummy PIN for unknown names too, so timing does not show which names exist.
+        ok = hmac.compare_digest(body.pin.encode(), (account["pin"] if account else "\0" * 8).encode()) and account is not None
+        if not ok:
+            login_failures.add(ip)
+            raise HTTPException(401, "Wrong name or PIN.")
+        name, role = account["name"], account["role"]
+    else:
+        if not hmac.compare_digest(body.pin.encode(), settings.ADMIN_PIN.encode()):
+            login_failures.add(ip)
+            raise HTTPException(401, "Wrong PIN.")
+        role = "admin"
+    return LoginResult(token=make_token(name, role), name=name, role=role, expires_in=settings.ADMIN_SESSION_SECONDS)
 
 
 # --------------------------------------------------------------------------- helpers
@@ -313,6 +393,7 @@ def order_out(db: Session, x: fulfilment.Extras) -> OrderOut:
         approved_plan=order.approved_plan,
         dietitian_notes=order.dietitian_notes,
         start_date=order.start_date,
+        referred_by=order.extraction.get("referred_by", ""),
         state=fulfilment.state(x),
         listed_price=fulfilment.listed_price(order),
         billing=billing_out(db, x),
@@ -322,11 +403,29 @@ def order_out(db: Session, x: fulfilment.Extras) -> OrderOut:
         customer_whatsapp_url=customer_whatsapp(x),
         swaps_allowed=bool(x.options and x.options.swaps_allowed),
         choices=[
-            ChoiceOut(day=c.day, box=c.box, original=order.approved_plan[c.day - 1][c.box][c.position], chosen=c.chosen, by=c.by)
+            ChoiceOut(day=c.day, box=c.box, original=order.approved_plan[c.day - 1][c.box][c.position], chosen=c.chosen or "Left out", by=c.by)
             for c in sorted(x.choices, key=lambda c: (c.day, c.box != "morning", c.position))
         ],
+        extras=[ExtraOut(day=e.day, box=e.box, kind=e.kind, item=e.item, price=e.price) for e in x.extras],
         erase_blocked=privacy.why_not_yet(x),
     )
+
+
+def menu_days(x: fulfilment.Extras) -> list[MenuDay]:
+    by_day = fulfilment.dates_by_day(x)
+    open_days, caregiver = fulfilment.can_choose(x), fulfilment.can_add_caregiver(x)
+    lock = first_delivery_date()
+    out = []
+    for r in choices.menu_rows(x.order, x.options, x.choices, by_day, open_days):
+        date = r["date"]
+        unlocked = date is None or date >= lock
+        offers = extra_rules.offers(x.order, x.options, x.choices, r["day"], unlocked and (open_days or caregiver))
+        if not open_days:
+            offers = [o for o in offers if o["kind"] == "caregiver_meal"]
+        address = next((a.address for a in x.addresses if a.date == date), None) if date else None
+        mine = [ExtraOut(day=e.day, box=e.box, kind=e.kind, item=e.item, price=e.price) for e in x.extras if e.day == r["day"]]
+        out.append(MenuDay(**r, extras=mine, extra_offers=offers, address=address))
+    return out
 
 
 def track_out(db: Session, x: fulfilment.Extras) -> TrackOut:
@@ -355,9 +454,7 @@ def track_out(db: Session, x: fulfilment.Extras) -> TrackOut:
         stickers=[t.removeprefix("Print on dabba sticker: ") for t in order.draft["sticker_alerts"]] if cooked else [],
         danger_signs=order.draft.get("danger_signs", []),
         approved_by=order.approved_by if cooked else None,
-        menu=[
-            MenuDay(**r) for r in choices.menu_rows(order, x.options, x.choices, fulfilment.dates_by_day(x), fulfilment.can_choose(x))
-        ] if state != "REVIEW" and (x.cancellation is None or x.paid) else [],
+        menu=menu_days(x) if state != "REVIEW" and (x.cancellation is None or x.paid) else [],
         can_choose=fulfilment.can_choose(x),
         erase_blocked=privacy.why_not_yet(x),
         open_requests=list(db.scalars(select(DataRequest.kind).where(DataRequest.order_id == order.id, DataRequest.done_at.is_(None)))),
@@ -512,6 +609,26 @@ def scan_prescription(
     )
 
 
+def tell(db: Session, order: Order, event: str, *values: object, detail: str = "") -> None:
+    notify.queue(db, event, order.phone, [notify.first_name(order.patient_name), *map(str, values)], order_id=order.id, detail=detail)
+
+
+def tell_cancelled(db: Session, x: fulfilment.Extras) -> None:
+    due = fulfilment.refund_due(x)
+    if due:
+        tell(db, x.order, "cancelled_refund", x.order.reference, notify.money(due))
+    else:
+        tell(db, x.order, "cancelled", x.order.reference)
+
+
+def tell_taste(db: Session, t: TasteOrder, event: str, *values: object) -> None:
+    if taste.is_items(t):
+        if event == "taste_delivered":
+            return  # the cooking video is their message
+        event = event.replace("taste_", "item_")
+    notify.queue(db, event, t.phone, [notify.first_name(t.name), t.reference, *map(str, values)], taste_id=t.id)
+
+
 def own_order(db: Session, order_id: str, token: str) -> Order:
     order = db.get(Order, order_id)
     given = hashlib.sha256(token.encode()).hexdigest()
@@ -550,15 +667,189 @@ def confirm_order(order_id: str, body: ConfirmRequest, db: Db) -> ConfirmResult:
     if order.status == "SCANNED":  # confirming twice is harmless
         order.status = order.draft["status"]
         order.confirmed_at = utcnow()
+        tell(db, order, "plan_received", order.reference)
         db.commit()
     return ConfirmResult(
         order_id=order.id, reference=order.reference, status=order.status, whatsapp_url=whatsapp_url(order)
     )
 
 
+# --------------------------------------------------------------------------- orders typed in from WhatsApp (staff)
+@app.post("/api/v1/orders/manual", response_model=OrderOut, status_code=201)
+def manual_order(body: ManualOrder, staff: Dietitian, db: Db) -> OrderOut:
+    """No photo and no AI: staff read the prescription in WhatsApp and type what it says. The same food rules apply."""
+    medicines = [
+        Medication(brand_or_generic=m, drug_class_guess=sorted(known_classes(m))[0] if known_classes(m) else "unknown") for m in body.medicines
+    ]
+    extraction = PrescriptionExtraction(
+        document_type="prescription", primary_condition=body.condition, diagnosis_as_written=body.diagnosis_as_written, age_band=body.age_band,
+        fever_status=body.fever_status, medications=medicines, comorbidities=body.comorbidities, lab_flags=[],
+        doctor_diet_notes=body.doctor_diet_notes or None, legibility_score=1.0,
+        uncertainty_notes=[f"Typed in by {staff} from a WhatsApp photo. The photo is not stored here."],
+    )
+    allergies = "" if NO_ALLERGY.fullmatch(body.allergies) else body.allergies
+    draft = build_diet_draft(extraction, "auto", allergies, signed_off_codes(db))
+    stored = extraction.model_dump() | {"referred_by": body.referred_by}
+    now = utcnow()
+    order = Order(
+        reference=new_reference(db), status=draft.status, confirm_token_hash=hashlib.sha256(secrets.token_bytes(32)).hexdigest(),
+        patient_name=body.patient_name, phone=body.phone, address=body.address, allergies=allergies, plan_code=package_for(draft),
+        consent_text=f"{CONSENT_TEXT} Given on WhatsApp ({body.consent_note}); recorded by {staff}.", consent_at=now,
+        extraction=stored, draft=draft.model_dump(), confirmed_at=now,
+    )
+    db.add(order)
+    db.flush()
+    tell(db, order, "plan_received", order.reference)
+    db.commit()
+    return order_out(db, fulfilment.one(db, order))
+
+
+# --------------------------------------------------------------------------- the taste box
+@app.get("/api/v1/taste", response_model=TasteInfo)
+def taste_info() -> TasteInfo:
+    return TasteInfo(menu=taste.menu(), price=settings.TASTE_BOX_PRICE, dates=taste.dates_open())
+
+
+@app.post("/api/v1/taste", response_model=TasteBooked, status_code=201)
+def taste_book(body: TasteRequest, request: Request, db: Db) -> TasteBooked:
+    form_limits["taste_book"].check(client_ip(request))
+    order = taste.book(db, body.name, body.phone, body.address, "" if NO_ALLERGY.fullmatch(body.allergies) else body.allergies, body.date, body.slot)
+    tell_taste(db, order, "taste_requested", notify.day(order.date), taste.SLOTS[order.slot])
+    notify.save(db)
+    return TasteBooked(reference=order.reference, date=order.date, slot=order.slot, price=order.amount)
+
+
+def taste_out(t: TasteOrder) -> TasteOut:
+    return TasteOut(
+        id=t.id, reference=t.reference, name=t.name, phone=t.phone, address=t.address, allergies=t.allergies, date=t.date, slot=t.slot, amount=t.amount,
+        state=t.state, note=t.note, by=t.by, created_at=iso(t.created_at), items=taste.lines(t) if taste.is_items(t) else [],
+    )
+
+
+# --------------------------------------------------------------------------- single items, without a plan
+@app.get("/api/v1/items", response_model=ItemInfo)
+def item_info() -> ItemInfo:
+    return ItemInfo(items=taste.item_menu(), dates=taste.dates_open(), max_quantity=taste.MAX_QUANTITY)
+
+
+@app.post("/api/v1/items", response_model=TasteBooked, status_code=201)
+def item_book(body: ItemRequest, request: Request, db: Db) -> TasteBooked:
+    form_limits["item_book"].check(client_ip(request))
+    allergies = "" if NO_ALLERGY.fullmatch(body.allergies) else body.allergies
+    order = taste.book_items(db, body.name, body.phone, body.address, allergies, body.date, body.slot, body.items)
+    tell_taste(db, order, "taste_requested", notify.day(order.date), taste.SLOTS[order.slot])
+    notify.save(db)
+    return TasteBooked(reference=order.reference, date=order.date, slot=order.slot, price=order.amount)
+
+
+@app.get("/api/v1/taste/orders", response_model=list[TasteOut])
+def taste_list(_: Dietitian, db: Db) -> list[TasteOut]:
+    since = today_ist() - dt.timedelta(days=30)
+    rows = db.scalars(select(TasteOrder).where(TasteOrder.date >= since).order_by(TasteOrder.date, TasteOrder.slot.desc(), TasteOrder.id))
+    return [taste_out(t) for t in rows]
+
+
+@app.post("/api/v1/taste/orders/{taste_id}", response_model=TasteOut)
+def taste_move(taste_id: int, body: TasteMove, staff: Dietitian, db: Db) -> TasteOut:
+    row = db.get(TasteOrder, taste_id)
+    if row is None:
+        raise HTTPException(404, "Taste box not found.")
+    taste.move(row, body.action, body.note, staff)
+    if body.action == "confirm":
+        price = f"Rs {notify.money(row.amount)}" if row.amount else "as we told you on the call"
+        tell_taste(db, row, "taste_confirmed", notify.day(row.date), taste.SLOTS[row.slot], price)
+    elif body.action == "cancel":
+        tell_taste(db, row, "taste_cancelled")
+    elif body.action == "deliver":
+        tell_taste(db, row, "taste_delivered", f"{settings.SITE_URL}/menu")
+        db.flush()
+        send_cooking_video(db, row.date, row.slot)
+    db.commit()
+    return taste_out(row)
+
+
+# --------------------------------------------------------------------------- recipes and cooking help
+def family_out(f: FamilyRecipe) -> FamilyRecipeOut:
+    return FamilyRecipeOut(
+        id=f.id, by=f.name.split()[0], title=f.title, ingredients=f.ingredients, method=f.method, conditions=f.conditions, note=f.review_note,
+        may_contain=cooking.may_contain(f"{f.title} {f.ingredients}"),
+    )
+
+
+@app.get("/api/v1/family-recipes", response_model=list[FamilyRecipeOut])
+def family_recipes(db: Db) -> list[FamilyRecipeOut]:
+    """Only recipes a dietitian approved, newest first."""
+    return [family_out(f) for f in db.scalars(select(FamilyRecipe).where(FamilyRecipe.state == "APPROVED").order_by(FamilyRecipe.id.desc()))]
+
+
+@app.post("/api/v1/family-recipes", status_code=201)
+def share_recipe(body: FamilyRecipeIn, request: Request, db: Db) -> dict[str, bool]:
+    form_limits["share_recipe"].check(client_ip(request))
+    db.add(FamilyRecipe(name=body.name, phone=body.phone, title=body.title, ingredients=body.ingredients, method=body.method, suggested_for=body.suggested_for))
+    db.commit()
+    return {"received": True}
+
+
+@app.post("/api/v1/cooking-help", status_code=201)
+def ask_cooking_help(body: CookingHelpRequest, request: Request, db: Db) -> dict[str, bool]:
+    form_limits["ask_cooking_help"].check(client_ip(request))
+    unknown = [d for d in body.dishes if d not in cooking.R]
+    if unknown:
+        raise HTTPException(422, "Choose dishes from our recipes.")
+    db.add(CookingHelp(name=body.name, phone=body.phone, dishes=list(dict.fromkeys(body.dishes)), how=body.how, when=body.when, note=body.note))
+    db.commit()
+    return {"received": True}
+
+
+@app.get("/api/v1/cooking-help/requests", response_model=list[CookingHelpOut])
+def cooking_help_list(_: Kitchen, db: Db) -> list[CookingHelpOut]:
+    rows = db.scalars(select(CookingHelp).order_by(CookingHelp.state, CookingHelp.id.desc()).limit(200))
+    return [CookingHelpOut(id=c.id, name=c.name, phone=c.phone, dishes=c.dishes, how=c.how, when=c.when, note=c.note, state=c.state, done_by=c.done_by,
+                           created_at=iso(c.created_at)) for c in rows]
+
+
+@app.post("/api/v1/cooking-help/requests/{help_id}/done")
+def cooking_help_done(help_id: int, staff: Kitchen, db: Db) -> dict[str, bool]:
+    row = db.get(CookingHelp, help_id)
+    if row is None or row.state == "DONE":
+        raise HTTPException(404, "Request not found, or already done.")
+    row.state, row.done_by = "DONE", staff
+    db.commit()
+    return {"done": True}
+
+
+@app.get("/api/v1/family-recipes/review", response_model=list[FamilyRecipeReview])
+def family_review_list(_: Dietitian, db: Db) -> list[FamilyRecipeReview]:
+    rows = db.scalars(select(FamilyRecipe).order_by(FamilyRecipe.state != "PENDING", FamilyRecipe.id.desc()).limit(200))
+    return [FamilyRecipeReview(**family_out(f).model_dump(), name=f.name, phone=f.phone, suggested_for=f.suggested_for, state=f.state,
+                               claims=cooking.claims_in(f"{f.title} {f.ingredients} {f.method} {f.suggested_for}"), created_at=iso(f.created_at)) for f in rows]
+
+
+@app.post("/api/v1/family-recipes/{recipe_id}", response_model=FamilyRecipeOut)
+def family_review(recipe_id: int, body: ReviewRequest, staff: RegisteredDietitian, db: Db) -> FamilyRecipeOut:
+    row = db.get(FamilyRecipe, recipe_id)
+    if row is None:
+        raise HTTPException(404, "Recipe not found.")
+    if body.action == "approve":
+        bad = [c for c in body.conditions if c not in PROTOCOLS]
+        if bad or not body.conditions:
+            raise HTTPException(422, "Choose the conditions this recipe suits.")
+        found = cooking.claims_in(f"{row.title} {row.ingredients} {row.method} {body.note}")
+        if found:
+            raise HTTPException(422, f"Remove words that promise a cure before approving: {', '.join(found)}.")
+        row.state, row.conditions, row.phone = "APPROVED", list(dict.fromkeys(body.conditions)), ""
+    else:
+        if not body.note:
+            raise HTTPException(422, "Say why, for your records.")
+        row.state = "REJECTED"
+    row.review_note, row.reviewed_by = body.note, staff
+    db.commit()
+    return family_out(row)
+
+
 @app.post("/api/v1/tasting-box", status_code=201)
 def request_tasting_box(body: TastingBoxRequest, request: Request, db: Db) -> dict[str, bool]:
-    form_limit.check(client_ip(request))
+    form_limits["request_tasting_box"].check(client_ip(request))
     db.add(TastingBox(**body.model_dump()))
     db.commit()
     return {"received": True}
@@ -599,7 +890,7 @@ def protocol_register(_: Dietitian, db: Db) -> list[dict]:
 
 
 @app.post("/api/v1/admin/protocols/{code}/sign-off", status_code=201)
-def sign_off(code: str, body: SignOffRequest, dietitian: Dietitian, db: Db) -> dict[str, bool]:
+def sign_off(code: str, body: SignOffRequest, dietitian: RegisteredDietitian, db: Db) -> dict[str, bool]:
     protocol = PROTOCOLS.get(code)
     if protocol is None:
         raise HTTPException(404, "Protocol not found.")
@@ -613,7 +904,7 @@ def sign_off(code: str, body: SignOffRequest, dietitian: Dietitian, db: Db) -> d
 
 
 @app.get("/api/v1/orders/{order_id}/template", response_model=list[DayPlan])
-def plan_template(order_id: str, protocol: str, _: Dietitian, db: Db, stage: Optional[Stage] = None) -> list[DayPlan]:
+def plan_template(order_id: str, protocol: str, _: RegisteredDietitian, db: Db, stage: Optional[Stage] = None) -> list[DayPlan]:
     """A starting point for a manual-review order, with this patient's comorbidity, medicine and allergy rules applied."""
     order, chosen = db.get(Order, order_id), PROTOCOLS.get(protocol)
     if order is None or order.status == "SCANNED" or chosen is None:
@@ -636,7 +927,7 @@ def plan_template(order_id: str, protocol: str, _: Dietitian, db: Db, stage: Opt
 
 
 @app.patch("/api/v1/orders/{order_id}/approve", response_model=ApproveResult)
-def approve_order(order_id: str, body: ApproveRequest, dietitian: Dietitian, db: Db) -> ApproveResult:
+def approve_order(order_id: str, body: ApproveRequest, dietitian: RegisteredDietitian, db: Db) -> ApproveResult:
     order = db.get(Order, order_id)
     if order is None or order.status == "SCANNED":
         raise HTTPException(404, "Order not found.")
@@ -690,6 +981,7 @@ def approve_order(order_id: str, body: ApproveRequest, dietitian: Dietitian, db:
         db.rollback()
         raise HTTPException(409, "This order is already approved.")
     fulfilment.open_billing(db, order, amount)
+    tell(db, order, "plan_approved", order.reference, notify.money(amount), notify.track_link())
     allow = body.allow_swaps if body.allow_swaps is not None else order.draft["status"] == "PENDING_DIETITIAN_APPROVAL"
     db.add(OrderOptions(
         order_id=order.id, protocol_code=body.protocol_code or order.draft.get("protocol_code"), swaps_allowed=allow, by=dietitian
@@ -717,6 +1009,7 @@ def saved(db: Session, x: fulfilment.Extras) -> fulfilment.Extras:
     return fulfilment.one(db, x.order)
 
 
+@app.exception_handler(taste.NotPossible)
 @app.exception_handler(choices.NotAChoice)
 @app.exception_handler(fulfilment.NotAllowed)
 def not_allowed(_request: Request, exc: Exception) -> JSONResponse:
@@ -729,10 +1022,14 @@ def payment(order_id: str, body: PaymentAction, staff: Dietitian, db: Db) -> Ord
     x = staff_order(db, order_id)
     if body.action == "confirm":
         fulfilment.confirm_payment(x, staff, body.method, body.reference.strip())
+        days = fulfilment.days_of(x)
+        if x.cancellation is None and days:
+            tell(db, x.order, "payment_received", notify.money(x.billing.amount), x.order.reference, notify.day(days[0]), notify.track_link())
     elif body.action == "reject":
         if not body.note.strip():
             raise HTTPException(422, "Say why, so the family knows what to do.")
         fulfilment.reject_payment(x, body.note.strip())
+        tell(db, x.order, "payment_not_received", x.order.reference, body.note.strip(), notify.track_link(), detail=utcnow().isoformat())
     else:
         if body.amount is None:
             raise HTTPException(422, "Enter the amount.")
@@ -747,6 +1044,7 @@ def refund(order_id: str, body: RefundRequest, staff: Dietitian, db: Db) -> Orde
     """Records a refund that staff have already sent."""
     x = staff_order(db, order_id)
     fulfilment.record_refund(x, staff, body.reference.strip())
+    tell(db, x.order, "refund_sent", notify.money(x.billing.refund_amount), x.order.reference, body.reference.strip())
     return order_out(db, saved(db, x))
 
 
@@ -756,6 +1054,7 @@ def staff_cancel(order_id: str, body: CancelRequest, staff: Dietitian, db: Db) -
         raise HTTPException(422, "Write the reason for cancelling.")
     x = staff_order(db, order_id)
     fulfilment.cancel(db, x, staff, body.reason.strip())
+    tell_cancelled(db, x)
     return order_out(db, saved(db, x))
 
 
@@ -763,6 +1062,9 @@ def staff_cancel(order_id: str, body: CancelRequest, staff: Dietitian, db: Db) -
 def staff_skip(order_id: str, body: DayRequest, staff: Dietitian, db: Db) -> OrderOut:
     x = staff_order(db, order_id)
     fulfilment.skip(db, x, body.date, staff)
+    db.flush()
+    after = fulfilment.one(db, x.order)
+    tell(db, x.order, "day_skipped", notify.day(body.date), x.order.reference, notify.day(fulfilment.days_of(after)[-1]), detail=body.date.isoformat())
     return order_out(db, saved(db, x))
 
 
@@ -841,39 +1143,131 @@ def delivery_sheet(db: Session, day: dt.date) -> DeliverySheet:
     for x, number in fulfilment.on_day(db, day):
         m, e = x.deliveries.get((day, "morning")), x.deliveries.get((day, "evening"))
         stops.append(DeliveryStop(
-            order_id=x.order.id, reference=x.order.reference, patient_name=x.order.patient_name, phone=x.order.phone, address=x.order.address, day=number,
+            order_id=x.order.id, reference=x.order.reference, patient_name=x.order.patient_name, phone=x.order.phone,
+            address=fulfilment.address_on(x, day), day=number,
             morning_state=m.state if m else None, evening_state=e.state if e else None, morning_note=m.note if m else "", evening_note=e.note if e else "",
+            collect=fulfilment.to_collect(x, number), extras=[f"{notify.SLOTS[ex.box]}: {ex.item}" for ex in x.extras if ex.day == number],
+            address_changed=fulfilment.address_on(x, day) != x.order.address,
         ))
-    return DeliverySheet(date=day, stops=stops)
+    return DeliverySheet(date=day, stops=stops, taste=[taste_out(t) for t in taste.cooking(db, day)])
+
+
+# --------------------------------------------------------------------------- cooking videos
+def send_cooking_video(db: Session, day: dt.date, box: str) -> None:
+    """Queue the day's video for every family whose box from this cooking was delivered. Each family gets it once."""
+    video = db.scalar(select(CookingVideo).where(CookingVideo.date == day, CookingVideo.box == box))
+    if video is None:
+        return
+    for x, _number in fulfilment.on_day(db, day):
+        d = x.deliveries.get((day, box))
+        if d is not None and d.state == "DELIVERED":
+            tell(db, x.order, "cooking_video", notify.SLOTS[box], notify.day(day), video.url, detail=f"{day}{box}")
+    for t in taste.cooking(db, day):
+        if t.slot == box and t.state == "DELIVERED":
+            notify.queue(db, "cooking_video", t.phone, [notify.first_name(t.name), notify.SLOTS[box], notify.day(day), video.url], taste_id=t.id,
+                         detail=f"{day}{box}")
+
+
+def video_out(db: Session, v: CookingVideo) -> CookingVideoOut:
+    sent = db.scalars(select(Message.key).where(Message.event == "cooking_video", Message.key.like(f"%:{v.date}{v.box}"))).all()
+    return CookingVideoOut(date=v.date, box=v.box, url=v.url, by=v.by, sent_to=len(sent))
+
+
+@app.get("/api/v1/kitchen/videos", response_model=list[CookingVideoOut])
+def cooking_videos(_: Kitchen, db: Db, date: Optional[dt.date] = None) -> list[CookingVideoOut]:
+    day = date or today_ist()
+    return [video_out(db, v) for v in db.scalars(select(CookingVideo).where(CookingVideo.date == day).order_by(CookingVideo.box.desc()))]
+
+
+@app.post("/api/v1/kitchen/videos", response_model=CookingVideoOut)
+def add_cooking_video(body: CookingVideoIn, staff: Kitchen, db: Db) -> CookingVideoOut:
+    if body.date > today_ist():
+        raise HTTPException(422, "Add the video on the day it was cooked.")
+    if body.date < today_ist() - dt.timedelta(days=2):
+        raise HTTPException(422, "This day is too old to send a video for.")
+    video = db.scalar(select(CookingVideo).where(CookingVideo.date == body.date, CookingVideo.box == body.box))
+    if video is None:
+        video = CookingVideo(date=body.date, box=body.box, url=body.url, by=staff)
+        db.add(video)
+    else:  # a corrected link; families already sent the old one are not messaged again
+        video.url, video.by = body.url, staff
+    db.flush()
+    send_cooking_video(db, body.date, body.box)
+    notify.save(db)
+    return video_out(db, video)
 
 
 @app.get("/api/v1/deliveries", response_model=DeliverySheet)
-def deliveries(_: Dietitian, db: Db, date: Optional[dt.date] = None) -> DeliverySheet:
+def deliveries(_: Rider, db: Db, date: Optional[dt.date] = None) -> DeliverySheet:
     return delivery_sheet(db, date or today_ist())
 
 
 @app.post("/api/v1/deliveries", response_model=DeliverySheet)
-def mark_delivery(body: DeliveryMark, staff: Dietitian, db: Db) -> DeliverySheet:
+def mark_delivery(body: DeliveryMark, staff: Rider, db: Db) -> DeliverySheet:
     x = staff_order(db, body.order_id)
     if body.state == "MISSED" and not body.note.strip():
         raise HTTPException(422, "Say why the box was not delivered.")
     fulfilment.mark_delivery(db, x, body.date, body.box, body.state, body.note.strip(), staff)
+    if body.state == "MISSED":
+        tell(db, x.order, "box_missed", notify.SLOTS[body.box], notify.day(body.date), x.order.reference, body.note.strip(), detail=f"{body.date}{body.box}")
+    days = fulfilment.days_of(x)
+    if body.state == "DELIVERED" and body.box == "evening" and days and body.date == days[-1]:
+        tell(db, x.order, "plan_complete", x.order.reference)
     saved(db, x)
+    if body.state == "DELIVERED":
+        send_cooking_video(db, body.date, body.box)
+        notify.save(db)
     return delivery_sheet(db, body.date)
 
 
 # --------------------------------------------------------------------------- the family's own order page
+def not_found(ip: str, reference: str) -> None:
+    track_failures.add(ip)
+    track_reference_failures.add(reference)
+    raise HTTPException(404, "We could not find that booking. Check the reference and the mobile number used to book.")
+
+
+def find_taste(db: Session, reference: str, phone: str, ip: str) -> TasteOrder:
+    row = db.scalar(select(TasteOrder).where(TasteOrder.reference == reference))
+    known = row.phone if row else "+910000000000"
+    if not hmac.compare_digest(phone.encode(), known.encode()) or row is None:
+        not_found(ip, reference)
+    return row
+
+
+def taste_status(t: TasteOrder) -> TasteStatus:
+    return TasteStatus(
+        reference=t.reference, first_name=t.name.split()[0], date=t.date, slot=t.slot, state=t.state, price=t.amount,
+        menu=[{"name": line, "contains": None} for line in taste.lines(t)] if taste.is_items(t) else taste.menu(),
+        can_cancel=taste.can_cancel(t),
+    )
+
+
+@app.post("/api/v1/taste/cancel", response_model=TasteStatus)
+def taste_cancel(body: TasteCancel, request: Request, db: Db) -> TasteStatus:
+    ip = client_ip(request)
+    if track_failures.blocked(ip) or track_reference_failures.blocked(body.reference):
+        raise HTTPException(429, "Too many tries. Please wait a while and try again.")
+    if not body.reference.startswith(("TB-", "IT-")):
+        raise HTTPException(422, "This is not a taste box reference.")
+    row = find_taste(db, body.reference, body.phone, ip)
+    taste.cancel_by_family(row, body.reason.strip())
+    tell_taste(db, row, "taste_cancelled")
+    db.commit()
+    return taste_status(row)
+
+
 @app.post("/api/v1/track", response_model=TrackLogin)
 def track_login(body: TrackRequest, request: Request, db: Db) -> TrackLogin:
     ip = client_ip(request)
     if track_failures.blocked(ip) or track_reference_failures.blocked(body.reference):
         raise HTTPException(429, "Too many tries. Please wait a while and try again.")
+    if body.reference.startswith(("TB-", "IT-")):
+        return TrackLogin(taste=taste_status(find_taste(db, body.reference, body.phone, ip)))
     order = db.scalar(select(Order).where(Order.reference == body.reference, Order.status != "SCANNED"))
     known = order.phone if order else "+910000000000"
     if not hmac.compare_digest(body.phone.encode(), known.encode()) or order is None:
-        track_failures.add(ip)
-        track_reference_failures.add(body.reference)
-        raise HTTPException(404, "We could not find that booking. Check the reference and the mobile number used to book.")
+        not_found(ip, body.reference)
     x = fulfilment.one(db, order)
     fulfilment.ensure_billing(db, x)
     db.commit()
@@ -906,6 +1300,7 @@ def track_resume(body: DayRequest, x: Family, db: Db) -> TrackOut:
 @app.post("/api/v1/track/cancel", response_model=TrackOut)
 def track_cancel(body: CancelRequest, x: Family, db: Db) -> TrackOut:
     fulfilment.cancel(db, x, "family", body.reason.strip())
+    tell_cancelled(db, x)
     return track_out(db, saved(db, x))
 
 
@@ -916,6 +1311,29 @@ def track_choose(body: ChooseRequest, x: Family, db: Db) -> TrackOut:
     choices.choose(
         db, x.order, x.options, x.choices, fulfilment.dates_by_day(x), body.day, body.box, body.position, body.dish, "family"
     )
+    return track_out(db, saved(db, x))
+
+
+@app.post("/api/v1/track/extra", response_model=TrackOut)
+def track_extra(body: ExtraRequest, x: Family, db: Db) -> TrackOut:
+    if not fulfilment.can_add_caregiver(x):
+        raise choices.NotAChoice("Extras can be changed only while the plan is open.")
+    by_day = fulfilment.dates_by_day(x)
+    if by_day and body.day not in by_day:
+        raise choices.NotAChoice("That day is no longer in the plan.")
+    date = by_day.get(body.day)
+    if body.add:
+        extra_rules.add(db, x.order, x.options, x.choices, x.extras, body.day, body.box, body.kind, date, "family")
+    else:
+        extra_rules.remove(db, x.extras, body.day, body.box, body.kind, date)
+    return track_out(db, saved(db, x))
+
+
+@app.post("/api/v1/track/address", response_model=TrackOut)
+def track_address(body: AddressRequest, x: Family, db: Db) -> TrackOut:
+    if not x.paid or x.cancellation is not None or body.date not in fulfilment.days_of(x):
+        raise choices.NotAChoice("Choose a delivery day of your plan.")
+    extra_rules.set_address(db, x.order, x.addresses, body.date, body.address, "family")
     return track_out(db, saved(db, x))
 
 
@@ -937,13 +1355,54 @@ def track_erase(body: EraseRequest, x: Family, db: Db) -> dict[str, bool]:
     return {"erased": True}
 
 
+# --------------------------------------------------------------------------- WhatsApp messages (staff)
+def message_out(db: Session, m: Message) -> MessageOut:
+    if m.order_id:
+        o = db.get(Order, m.order_id)
+        ref, name = (o.reference, o.patient_name) if o else ("", "")
+    else:
+        t = db.get(TasteOrder, m.taste_id) if m.taste_id else None
+        ref, name = (t.reference, t.name) if t else ("", "")
+    return MessageOut(
+        id=m.id, event=m.event, reference=ref, name=name, phone=m.phone, body=m.body, state=m.state, channel=m.channel, error=m.error, by=m.by,
+        created_at=iso(m.created_at), sent_at=iso(m.sent_at),
+    )
+
+
+@app.get("/api/v1/messages", response_model=MessagesOut)
+def messages(_: Dietitian, db: Db) -> MessagesOut:
+    waiting = db.scalars(select(Message).where(Message.state.in_(("PENDING", "FAILED"))).order_by(Message.id)).all()
+    if notify.automatic():
+        waiting = [m for m in waiting if m.state == "FAILED" or m.channel == "manual"]
+    done = db.scalars(select(Message).where(Message.state.in_(("SENT", "SKIPPED"))).order_by(Message.id.desc()).limit(100)).all()
+    return MessagesOut(automatic=notify.automatic(), waiting=len(waiting), messages=[message_out(db, m) for m in [*waiting, *done]])
+
+
+@app.post("/api/v1/messages/{message_id}", response_model=MessageOut)
+def message_action(message_id: int, body: MessageAction, staff: Dietitian, db: Db) -> MessageOut:
+    m = db.get(Message, message_id)
+    if m is None:
+        raise HTTPException(404, "Message not found.")
+    try:
+        if body.action == "retry":
+            if m.state != "FAILED" or not notify.automatic():
+                raise ValueError("Only a failed automatic message can be tried again.")
+            m.state, m.attempts, m.error, m.channel = "PENDING", 0, "", "auto"
+        else:
+            notify.mark(db, m, "SENT" if body.action == "sent" else "SKIPPED", staff)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+    db.commit()
+    return message_out(db, m)
+
+
 @app.get("/api/v1/kitchen/prep-sheet", response_model=PrepSheet)
-def prep_sheet(_: Dietitian, db: Db, date: Optional[dt.date] = None) -> PrepSheet:
+def prep_sheet(_: Kitchen, db: Db, date: Optional[dt.date] = None) -> PrepSheet:
     return build_prep_sheet(db, date or today_ist())
 
 
 @app.get("/api/v1/kitchen/dates")
-def kitchen_dates(_: Dietitian) -> dict[str, dt.date]:
+def kitchen_dates(_: Kitchen) -> dict[str, dt.date]:
     return {"today": today_ist(), "next_start": first_delivery_date()}
 
 

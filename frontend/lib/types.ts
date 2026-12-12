@@ -84,6 +84,7 @@ export interface Order {
   approved_plan: DayPlan[] | null;
   dietitian_notes: string;
   start_date: string | null;
+  referred_by: string;
   state: OrderState;
   listed_price: number | null;
   billing: Billing | null;
@@ -93,6 +94,7 @@ export interface Order {
   customer_whatsapp_url: string;
   swaps_allowed: boolean;
   choices: { day: number; box: "morning" | "evening"; original: string; chosen: string; by: string }[];
+  extras: ExtraItem[];
   erase_blocked: string | null;
 }
 
@@ -128,8 +130,17 @@ export interface Billing {
   refunded_by: string | null;
 }
 
-export interface MenuDish { name: string; contains: string[] | null; original: string | null; options: string[] }
-export interface MenuDay { day: number; date: string | null; locked: boolean; stage: Stage; stage_label: string; morning: MenuDish[]; evening: MenuDish[] }
+export interface MenuDish { name: string; contains: string[] | null; original: string | null; options: string[]; removable: boolean; removed: boolean; restorable: boolean }
+export interface ExtraItem { day: number; box: "morning" | "evening"; kind: string; item: string; price: number }
+export interface MenuDay {
+  day: number; date: string | null; locked: boolean; stage: Stage; stage_label: string; morning: MenuDish[]; evening: MenuDish[];
+  extras: ExtraItem[]; extra_offers: { kind: string; label: string; price: number }[]; address: string | null;
+}
+
+export interface TasteStatus {
+  reference: string; first_name: string; date: string; slot: "morning" | "evening";
+  state: "NEW" | "CONFIRMED" | "DELIVERED" | "MISSED" | "CANCELLED"; price: number | null; menu: { name: string; contains: string[] | null }[]; can_cancel: boolean;
+}
 
 export interface TrackOrder {
   reference: string;
@@ -167,9 +178,12 @@ export interface DeliveryStop {
   evening_state: BoxState;
   morning_note: string;
   evening_note: string;
+  collect: number;
+  extras: string[];
+  address_changed: boolean;
 }
 
-export interface DeliverySheet { date: string; stops: DeliveryStop[] }
+export interface DeliverySheet { date: string; stops: DeliveryStop[]; taste: import("@/components/admin/TasteDesk").TasteOrder[] }
 
 export interface PrepSheet {
   date: string;
@@ -179,6 +193,7 @@ export interface PrepSheet {
   modifiers: { label: string; count: number }[];
   modifier_summary: string;
   awaiting_payment: number;
+  taste_boxes: number;
   labels: {
     reference: string;
     patient_name: string;

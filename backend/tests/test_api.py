@@ -37,7 +37,7 @@ FORM = dict(
 def clean():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    for limit in (main.scan_limit, main.form_limit, main.login_failures):
+    for limit in (main.scan_limit, main.login_failures, *main.form_limits.values()):
         limit.hits.clear()
 
 
