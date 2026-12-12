@@ -28,7 +28,8 @@ jobs:
       - name: Show failed tests on the summary page
         if: failure()
         shell: bash
-        run: grep -E '^(FAILED|ERROR)|^/.*:[0-9]+: ' pytest.log | head -9 | sed 's/^/::error::/'
+        run: |
+          grep -E '^(FAILED|ERROR)|^/.*:[0-9]+: ' pytest.log | head -9 | sed 's/^/::error::/'
 
   frontend:
     name: Website typecheck and build
